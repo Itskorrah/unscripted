@@ -1,6 +1,6 @@
 interface:
   display_name: "UNSCRIPTED"
-  short_description: "Invent and build an original project autonomously"
-  default_prompt: "Run $unscripted as a blank-slate creative experiment."
+  short_description: "Choose and make something from a blank slate"
+  default_prompt: "$unscripted"
 policy:
   allow_implicit_invocation: false
