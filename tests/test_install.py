@@ -42,6 +42,17 @@ class Installation(unittest.TestCase):
         self.assertEqual([p.name for p in self.skills.iterdir()], ["unscripted-open"])
         self.assertTrue((self.skills / "unscripted-open/references/skills.md").is_file())
 
+    def test_standalone_ide(self):
+        target = self.home / ".gemini/config/skills"
+        self.install("--antigravity-ide", "--dry-run")
+        self.assertFalse(target.exists())
+        self.install("--antigravity-ide", "--only", "open")
+        self.assertFalse(self.skills.exists())
+        self.assertEqual([p.name for p in target.iterdir()], ["unscripted-open"])
+        self.install("--antigravity-ide")
+        self.assertEqual(len(list(target.glob("*/SKILL.md"))), 4)
+        self.assertFalse(self.skills.exists())
+
     def test_conflicting_install_preserves_everything(self):
         existing = self.skills / "unscripted-open"
         existing.mkdir(parents=True)

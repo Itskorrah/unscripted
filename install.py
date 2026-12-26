@@ -1,4 +1,4 @@
-"""Copy one or all V3 modes into the shared Codex and Antigravity user directory."""
+"""Install V3 for Codex and the Antigravity App/CLI, or the standalone Antigravity IDE."""
 
 import argparse
 import sys
@@ -45,10 +45,13 @@ def install(root, names, dry_run=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", choices=MODES, help="Install only this mode (default is all four).")
+    parser.add_argument("--antigravity-ide", action="store_true",
+                        help="Target ~/.gemini/config/skills for the standalone Antigravity IDE.")
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing.")
     args = parser.parse_args()
     selection = [MODES[args.only]] if args.only else MODES.values()
     try:
-        install(Path.home() / ".agents/skills", selection, args.dry_run)
+        root = ".gemini/config/skills" if args.antigravity_ide else ".agents/skills"
+        install(Path.home() / root, selection, args.dry_run)
     except OSError as error:
         sys.exit(str(error))
