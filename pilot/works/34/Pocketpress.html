@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocketpress • A one-sheet bookshop</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#243eb3;--ink:#14224a;--red:#e84926}
+body{margin:0;background:#f7f5eb;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,92%);margin:auto;padding:24px 0 50px}
+header,nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:2px solid;padding-bottom:16px}
+h1{margin:0;font:italic bold 36px Georgia,serif;letter-spacing:-2px;color:var(--blue)}
+button,input,textarea{font:inherit;color:inherit;border:1px solid;border-radius:5px;background:none;padding:9px 14px}
+button{cursor:pointer;font-size:15px;font-weight:600}
+button:hover{background:#e1e6fb}
+button[aria-pressed=true],#print{color:white;background:var(--blue);border-color:var(--blue)}
+#print:hover{background:var(--ink)}
+section{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:32px 0}
+nav{gap:6px;flex-wrap:nowrap}
+nav button{flex:1;padding:9px 0}
+label,small{display:block;font:700 12px/1.5 monospace;letter-spacing:.1em;text-transform:uppercase;margin:24px 0 7px}
+small{color:var(--blue);margin-top:0}
+input,textarea{background:#fffef8;width:100%;font-size:18px;padding:12px;border-color:#a9abb7}
+textarea{resize:vertical;display:block;height:180px}
+#msg{display:block;margin-top:12px;font-size:14px}
+.bad{color:#aa2311;font-weight:bold}
+#stage{display:grid;place-items:center;background-color:#e1e6f0;background-image:radial-gradient(#b6bfd3 1px,transparent 1px);background-size:14px 14px;padding:34px 12px}
+#stage article{width:min(100%,320px);aspect-ratio:1/1.4142;box-shadow:0 10px 18px #12235b22,0 2px 3px #12235b33}
+article{container-type:size;background:white;position:relative;overflow:hidden;color:var(--blue)}
+.page{position:absolute;inset:9cqw 9cqw;display:flex;flex-direction:column}
+.line{display:flex;justify-content:space-between;align-items:center;border-top:.6cqw solid;padding:2cqw 0;font:bold 3.7cqw monospace;letter-spacing:.12em}
+.line b{color:var(--red)}
+h2{margin:5cqw 0 4cqw;font:bold 10cqw/.96 Georgia,serif;letter-spacing:-.05em;overflow-wrap:anywhere}
+p{margin:0;white-space:pre-wrap;font:4.65cqw/1.28 Georgia,serif;overflow-wrap:anywhere;color:#151e38}
+.end h2{font:italic bold 13cqw/.92 Georgia,serif;letter-spacing:-.055em}
+.end p{font-size:4.8cqw}
+.flower{position:relative;margin:auto auto 3cqw;width:17cqw;height:17cqw;flex:none}
+.end .flower{width:29cqw;height:29cqw}
+i{position:absolute;left:39%;width:22%;height:100%;border-radius:50%;background:currentColor;transform:rotate(calc(var(--n)*22.5deg))}
+.flower:after{content:"";position:absolute;inset:36%;background:var(--red);border-radius:50%}
+details{border-block:1px solid;padding:14px 0}
+summary{font-weight:700;cursor:pointer}
+li{margin:8px 0;max-width:80ch}
+#sheet{display:none}
+@media(max-width:750px){
+section{grid-template-columns:1fr;gap:20px;margin:20px 0}
+label{margin-top:14px}
+textarea{height:115px}
+}
+@page{size:A4 landscape;margin:0}
+@media print{
+main{display:none}
+#sheet{display:grid;width:100vw;height:99.98vh;grid-template:repeat(2,1fr)/repeat(4,1fr);position:relative}
+#sheet article:nth-child(-n+4){transform:rotate(180deg)}
+#sheet:after{content:"";position:absolute;left:25%;width:50%;top:50%;border-top:.3mm dashed #555}
+#sheet:before{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent calc(100% - .2mm),#aaa 0) 0 0 /25% 100%}
+article{background:none}
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+</style>
+<main>
+<header><h1>Pocketpress</h1><div class="tools"><button id="save">Save editable copy</button><button id="print">Print booklet ↗</button></div></header>
+<section>
+<div>
+<small>One sheet · Eight pages · One cut</small>
+<nav aria-label="Choose a page"></nav>
+<label for="title">Page title</label><input id="title">
+<label for="body">Page text</label><textarea id="body"></textarea>
+<output id="msg" aria-live="polite"></output>
+</div>
+<div id="stage"></div>
+</section>
+<details open><summary>How to fold your book</summary>
+<ol>
+<li>Print one side of A4, landscape, at actual size with no margins or headers. The top row prints upside down so it reads upright after folding.</li>
+<li>Fold the sheet in half lengthways and open it. Fold across the short way, then bring both short edges to the centre crease. Open flat. You should have eight rectangles.</li>
+<li>Cut only the dashed line. For scissors, fold the sheet in half again with the short edges together. Snip from the folded edge along the dashes to the first crease and unfold.</li>
+<li>Fold lengthways with the print facing out. Push the short ends together until the slit opens into a diamond, then closes into a cross. Wrap the pages together in number order with 01 on the front.</li>
+</ol></details>
+</main>
+<div id="sheet"></div>
+<textarea hidden id="data" style="display:none">[
+["The Waiting Club","Six games to play while nothing happens."],
+["The tiny orchestra","Listen for three sounds. Give the quietest one the solo.\n\nCan you keep hearing it when the others get loud?"],
+["Borrow a colour","Pick a colour you can see. Find its nearest relative.\n\nGive them names that explain the difference. Try ‘lemon’ and ‘lemon, yesterday’."],
+["Lost property","Choose an ordinary object. Imagine someone has travelled a hundred years to get it back.\n\nWhat does it do in their time?"],
+["A very small map","Trace a crack, a seam or a shadow with your eyes. Pretend it’s a river.\n\nWhere would you put a bridge? Where would you build your house?"],
+["The museum","Find the dullest thing in sight. You have ten seconds to prepare a speech about it.\n\nBegin with ‘We nearly lost this magnificent example of…’"],
+["Next in line","Predict the next three things that will move. Give yourself a point for each one.\n\nIf nothing moves, blink. Did you put yourself on the list?"],
+["Club rules","Membership begins when you have to wait. It ends when it’s your turn.\n\nPlease pass this book to the next person."]
+]</textarea>
+<script>
+const $=s=>document.querySelector(s),book=JSON.parse($('#data').value),titleBox=$('#title'),bodyBox=$('#body'),msg=$('#msg')
+let active=0
+const tips='Changes stay in this tab. Save an editable copy to keep them.'
+function page(n){
+ const a=document.createElement('article')
+ if(n===0||n===7)a.className='end'
+ a.innerHTML='<div class="page"><div class="line"><span>0'+(n+1)+'</span><b>✳</b><span>08</span></div><h2></h2><p></p><div class="flower" aria-hidden="true">'+Array.from({length:8},(_,i)=>'<i style="--n:'+i+'"></i>').join('')+'</div></div>'
+ a.querySelector('h2').textContent=book[n][0]
+ a.querySelector('p').textContent=book[n][1]
+ return a
+}
+function fits(a){
+ const f=a.querySelector('.flower'),p=a.querySelector('p')
+ return f.getBoundingClientRect().bottom<=a.querySelector('.page').getBoundingClientRect().bottom+1 && p.getBoundingClientRect().bottom+6<=f.getBoundingClientRect().top
+}
+function update(){
+ const a=page(active)
+ $('#stage').replaceChildren(a)
+ const tooLong=!fits(a)
+ msg.className=tooLong?'bad':''
+ msg.textContent=tooLong?'Shorten this page to leave space above the flower.':tips
+}
+function select(n){
+ active=n
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+ ;[titleBox.value,bodyBox.value]=book[n]
+ update()
+}
+$('nav').replaceChildren(...book.map((_,n)=>{
+ const b=document.createElement('button')
+ b.textContent=n+1
+ b.onclick=()=>select(n)
+ return b
+}))
+titleBox.oninput=bodyBox.oninput=()=>{book[active]=[titleBox.value,bodyBox.value];update()}
+function impose(){
+ $('#sheet').replaceChildren(...[4,3,2,1,5,6,7,0].map(page))
+}
+window.onbeforeprint=impose
+window.onresize=update
+$('#print').onclick=()=>{
+ const here=active
+ for(let n=0;n<8;n++){select(n);if(msg.className==='bad')return}
+ select(here)
+ impose()
+ window.print()
+}
+$('#save').onclick=()=>{
+ $('#data').textContent=JSON.stringify(book)
+ $('#sheet').replaceChildren()
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob(['<!doctype html>',document.documentElement.outerHTML],{type:'text/html;charset=utf-8'}))
+ a.download='Pocketpress-edition.html'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+select(0)
+</script>
+</html>

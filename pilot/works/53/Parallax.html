@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parallax · a word game for two probes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background-color:#081724;background-image:radial-gradient(ellipse at 50% 25%,#16334880,transparent 70%),radial-gradient(#b6e1f03d .7px,transparent 1px),radial-gradient(#def8ff21 .8px,transparent 1px);background-size:auto,87px 77px,53px 59px;color:#ebf3f8;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,610px);margin:clamp(20px,5vh,62px) auto}
+header,footer{display:flex;align-items:center;justify-content:space-between}
+h1{font:normal clamp(28px,7vw,46px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+output{font:21px monospace;color:#ffe2a4}
+p{font-size:15px;color:#c7dbe6;margin:16px 0}
+small,summary,button{font:600 13px/1.4 monospace;letter-spacing:.06em}
+small{color:#93b5ca}
+#map,#controls{border-block:1px solid #3e5869;padding:10px 0}
+.row{display:grid;grid-template-columns:1fr 20% 1fr;align-items:center;text-align:center;min-height:37px;font:600 clamp(16px,4.5vw,22px) monospace;letter-spacing:.08em}
+.east{color:#ffb68b}.west{color:#81e5ed}
+.trace{color:#ffe095;font:16px monospace}
+.dim{color:#90aabb}
+.future{opacity:.4}
+#controls{border-top:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-content:start}
+button{background:#163142;color:inherit;border:1px solid #416077;min-height:42px;border-radius:7px;padding:7px 11px;cursor:pointer}
+button[aria-pressed=true]{box-shadow:inset 0 -3px currentColor;border-color:currentColor}
+button:hover:enabled{background:#294c61}
+button:disabled{opacity:.35;cursor:default}
+aside{text-align:center;font-size:14px;color:#c7dbe6;margin-top:10px}
+footer{margin:10px 0 20px;gap:8px}
+footer button{background:none}
+summary{color:#b3ccd9;cursor:pointer;padding:8px 0}
+details p{margin:6px 0 12px}
+#ending{grid-column:1/-1;text-align:center}
+#ending strong{color:#ffe095;font:25px Georgia,serif}
+#ending p{margin:6px 0}
+@media(max-width:430px){button{padding:6px 8px;letter-spacing:.015em}.row{min-height:33px}}
+</style>
+<main>
+<header><h1>Parallax</h1><div><small>SKY MAPPED</small> <output id="total">0 / 7</output></div></header>
+<p>Fly two probes from <b>PLANETS</b> to <b>A</b>. Choose a word for each probe to drop one letter per jump. Try to map all seven stars.</p>
+<div class="row"><small class="east">EMBER</small><small>STARS</small><small class="west">FROST</small></div>
+<section id="map" aria-label="Flight log"></section>
+<aside>Earn one star per orange letter missing from Frost’s word. Shared letters appear in grey.</aside>
+<aside id="prompt" aria-live="polite"></aside>
+<section id="controls"></section>
+<footer><button id="undo">← Undo</button><small id="best"></small><button id="reset">Start over</button></footer>
+<details><summary>How the stars work</summary>
+<p>Compare the letters anywhere in the two words. PANTS and PLANE share P, A and N. That leaves T and S on Ember’s side, worth two stars. You can choose the same word twice, for zero stars.</p>
+<p>The buttons show every move on this map. The map uses a small set of words, so some dictionary words are off course. Use Undo to retrace one choice at a time.</p></details>
+<details><summary>Hint · where to aim</summary><p>At the halfway point there are only five stops. Four contain P. Find the one that doesn’t and give the other probe a word sharing only two letters with it.</p></details>
+<details><summary>One complete flight · spoilers</summary>
+<p>Ember flies via PLANTS, PANTS, ANTS, ANT and AT. Frost flies via PLANES, PLANE, PANE, PAN and AN. The jumps earn 1, 2, 2, 1, 1 and 0 stars.</p></details>
+</main>
+<script>
+const words="PLANETS PLANTS PLANES PLANET PLANT PLANE PLANS PANTS PANES PANS PATS ANTS PLAN PANE ANT PAT PAN AN AT A".split(" ")
+function moves(w){return [...w].map((_,i)=>w.slice(0,i)+w.slice(i+1)).filter(s=>words.includes(s))}
+function points(a,b){return [...a].filter(c=>!b.includes(c)).length}
+const byId=id=>document.getElementById(id)
+let log=[],best=0
+function render(){
+ let trip=[["PLANETS"],["PLANETS"]]
+ for(let [probe,w] of log)trip[probe].push(w)
+ let [a,b]=trip,n=Math.min(a.length,b.length),sum=0,rows=""
+ function ink(w,v,i){
+  if(!w)return '<span class="future">'+(i===6?'A':'·')+'</span>'
+  if(!v)return w
+  return [...w].map(c=>v.includes(c)?'<span class="dim">'+c+'</span>':c).join('')
+ }
+ for(let i=0;i<7;i++){
+  let s=i<n?points(a[i],b[i]):0
+  sum+=s
+  let mid=i<n?(i===0?'✧':s?'★'.repeat(s):'–'):i
+  rows+='<div class="row"><div class="east">'+ink(a[i],b[i],i)+'</div><div class="trace" aria-label="'+s+' stars">'+mid+'</div><div class="west">'+ink(b[i],a[i],i)+'</div></div>'
+ }
+ byId('map').innerHTML=rows
+ byId('total').textContent=sum+' / 7'
+ byId('undo').disabled=byId('reset').disabled=!log.length
+ let controls=byId('controls')
+ controls.innerHTML=''
+ if(n===7){
+  best=Math.max(best,sum)
+  byId('prompt').textContent='Both probes home · '+sum+' stars'
+  controls.innerHTML='<div id="ending"><strong>'+(sum===7?'The whole sky.':'Room for more sky.')+'</strong><p>'+(sum===7?'Two long arcs back to the same small A.':'Undo a few choices to try a wider flight.')+'</p></div>'
+ }else{
+  byId('prompt').textContent='Jump '+n+' of 6 · Choose '+(a.length===b.length?'both destinations':a.length>b.length?'Frost’s word':'Ember’s word')
+  trip.forEach((path,k)=>{
+   let nav=document.createElement('nav')
+   nav.className=k?'west':'east'
+   nav.setAttribute('aria-label',k?'Frost':'Ember')
+   for(let word of moves(path[n-1])){
+    let btn=document.createElement('button')
+    btn.textContent=word
+    btn.setAttribute('aria-pressed',String(path[n]===word))
+    btn.onclick=()=>{
+     if(path[n])log.pop()
+     if(path[n]!==word)log.push([k,word])
+     render()
+    }
+    nav.append(btn)
+   }
+   controls.append(nav)
+  })
+ }
+ byId('best').textContent=best?'BEST '+best:''
+}
+byId('undo').onclick=()=>{log.pop();render()}
+byId('reset').onclick=()=>{log=[];render()}
+render()
+</script>
+</html>

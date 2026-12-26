@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lemon court</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fcf4de;color:#243f30;font:18px/1.45 Georgia,serif}
+main{max-width:960px;margin:auto;padding:5vh 4vw 3vh}
+header,footer{display:flex;justify-content:space-between;align-items:center;border-block-end:1px solid #8d9779;padding-bottom:12px}
+small,b,button,summary{font:600 13px/1.5 system-ui,sans-serif}
+small,b{letter-spacing:.12em;text-transform:uppercase;color:#994124}
+h1{font:normal clamp(34px,6vw,65px)/1 Georgia;letter-spacing:-.05em;margin:0}
+article{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:5%;padding:5vh 0}
+#court,.print{position:relative;aspect-ratio:1}
+#court{width:100%;max-width:470px;margin:auto}
+.ring{position:absolute;inset:9%;border-radius:50%;background:repeating-conic-gradient(from 15deg,#bd775f 0 .3deg,#eec2a1 .3deg 30deg);border:1px solid #bd775f;outline:1px solid #bd775f;outline-offset:5px}
+.ring:before,.ring:after{content:"";position:absolute;inset:12%;background:#fcf4de;border-radius:100%;border:1px solid #bd775f}
+.ring:after{inset:39%;background:repeating-conic-gradient(#e3ad7c 0deg 15deg,#fbddad 15deg 30deg);outline:1px solid #bd775f;outline-offset:3px}
+svg{position:absolute;inset:0;width:100%;height:100%;stroke:#903619;stroke-width:.5;stroke-dasharray:1 1}
+button{background:transparent;color:inherit;cursor:pointer;border:1px solid #8d9779;padding:8px 14px;border-radius:4px}
+button:hover{background:#f9e1ac}
+button:focus-visible,summary:focus-visible{outline:3px solid #20549a;outline-offset:3px}
+.pit{transform:translate(-50%,-50%);position:absolute;width:14%;aspect-ratio:1;background:#fff9e8;border-radius:100%;border:1px solid #a15a42;padding:0;color:#763823}
+.tree{background:radial-gradient(ellipse at 35% 30%,#ffe466 0 8%,transparent 9%),radial-gradient(circle at 72% 47%,#ffdc49 0 8%,transparent 9%),radial-gradient(circle at 45% 75%,#ffdc49 0 9%,transparent 10%),repeating-conic-gradient(from 50deg,#31583c 0deg 23deg,#3e704b 23deg 45deg)!important;border-color:#243f30;border-radius:48% 55% 46% 55%;box-shadow:1px 3px 0 #243f3038;color:transparent}
+.tree:hover{filter:brightness(1.2)}
+p{margin:.75em 0}
+#marks{display:flex;gap:7px;margin-top:1em}
+#marks div{display:grid;place-items:center;border:1px dashed #8d9779;flex:1;aspect-ratio:1;font-size:22px;border-radius:50%}
+#marks .ok{background:#31583c;color:white}
+#marks .over{background:#f0c0a4;border-color:#994124}
+#feedback{min-height:3em;font:15px/1.4 system-ui;margin:12px 0}
+#plans{display:flex;gap:1em;margin-top:1em}
+#plans>*{width:46%;text-align:center;font:600 13px system-ui;padding:.4em}
+.print{max-width:160px;margin:0 auto .6em}
+.print .pit{box-shadow:none}
+summary{cursor:pointer;text-decoration:underline;margin:1em 0}
+footer{border-top:1px solid #8d9779;border-bottom:0;padding-top:12px}
+footer small{font-size:10px}
+@media(max-width:730px){main{padding:18px 5vw}article{display:block;padding:18px 0}#court{max-width:340px;margin-bottom:1em}body{font-size:17px}small{font-size:11px}#marks div{max-width:48px}#feedback{min-height:0}header small{max-width:8em;text-align:right}}
+</style>
+<main>
+<header><h1>The lemon court</h1><small>A puzzle in clay</small></header>
+<article>
+<div id="court"><div class="ring"></div><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+<section>
+<div aria-live="polite" id="letter"></div>
+<div id="play">
+<div id="marks" aria-label="Pair distances"></div>
+<div id="feedback" role="status"></div>
+<button id="clear">Lift all trees</button>
+<details id="hint"><summary>A hint</summary><p id="clue"></p></details>
+</div>
+<div id="plans"></div>
+</section>
+</article>
+<footer><small>One step between neighbours</small><button id="reset">Start again</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),sites=Array.from({length:12},(_,i)=>i)
+const xy=i=>[50+40.5*Math.sin(i*Math.PI/6),50-40.5*Math.cos(i*Math.PI/6)]
+let trees=[],saved=[],done=false
+function place(el,i){
+ const [x,y]=xy(i)
+ el.className='pit'
+ el.style.left=x+'%'
+ el.style.top=y+'%'
+ return el
+}
+const pits=sites.map(i=>{
+ const b=place(document.createElement('button'),i)
+ b.textContent=i+1
+ b.setAttribute('aria-label','Bed '+(i+1))
+ b.onclick=()=>{
+  if(saved.length===2)return
+  if(trees.includes(i))trees=trees.filter(x=>x!==i)
+  else if(trees.length<4)trees.push(i)
+  else{$('feedback').textContent='Lift a tree first by selecting it.';return}
+  draw()
+ }
+ $('court').append(b)
+ return b
+})
+function gaps(t){
+ let a=[...t].sort((x,y)=>x-y)
+ return a.map((x,i)=>(a[(i+1)%4]-x+12)%12)
+}
+const longest=t=>Math.max(...gaps(t))-1
+function page(){
+ $('hint').open=false
+ $('letter').innerHTML=[
+ '<b>I &nbsp; The birthday present</b><p>I’m making a clay model of our old courtyard for my sister. All I have is Dad’s list of distances between the four lemon trees.</p><p>Tap four beds. Each pair of trees must be a different distance apart, from 1 to 6 steps. Count the shorter way round the rim.</p>',
+ '<b>II &nbsp; The spare trees</b><p>I sent a photo to Dad. He wrote back, “That fits. But there’s another way to do it.”</p><p>Move the trees to find a second plan with the same six distances. Turning the pot or flipping the plan over doesn’t count.</p>',
+ '<b>III &nbsp; The skating lesson</b><p>Then I remembered my sister on her first pair of skates. She could roll past five empty beds in a row before the branches caught her hair.</p><p>Which plan should I fire in the kiln?</p>'
+ ][saved.length]
+ $('clue').textContent=saved.length?'Keep three trees. Try shifting just one tree to the bed directly opposite it.':'Start with opposite beds 1 and 7. A tree at 2 gives you distances 1 and 5. Can one last tree give you 2, 3 and 4?'
+ const pick=saved.length===2
+ $('play').hidden=pick
+ pits.forEach(b=>b.disabled=pick)
+ $('plans').replaceChildren()
+ saved.forEach((t,k)=>{
+  const box=document.createElement(pick?'button':'div')
+  const mini=document.createElement('div')
+  mini.className='print'
+  mini.innerHTML='<div class="ring"></div>'
+  mini.setAttribute('aria-hidden','true')
+  sites.forEach(i=>{
+   let dot=place(document.createElement('div'),i)
+   if(t.includes(i))dot.classList.add('tree')
+   mini.append(dot)
+  })
+  box.append(mini,'Plan '+(k+1))
+  box.setAttribute('aria-label','Plan '+(k+1)+', trees at '+t.map(x=>x+1).join(', '))
+  if(pick)box.onclick=()=>{
+   if(done)return
+   trees=t.slice()
+   draw()
+   if(longest(t)!==5){
+    $('letter').innerHTML='<b>III &nbsp; The skating lesson</b><p>Only four empty beds in a row on this plan. She needed five. Try the other court.</p>'
+    return
+   }
+   done=true
+   $('plans').replaceChildren()
+   $('letter').innerHTML='<b>IV &nbsp; After the firing</b><p>Five empty beds. I left a little scratch in the glaze where she learnt to brake.</p><p>On her birthday she turned the pot once in her hands.</p><p>“You’ve even got the mark,” she said.</p>'
+   $('reset').focus({preventScroll:true})
+  }
+  $('plans').append(box)
+ })
+}
+function draw(){
+ let counts=[0,0,0,0,0,0],lines=''
+ pits.forEach((b,i)=>{
+  b.classList.toggle('tree',trees.includes(i))
+  b.setAttribute('aria-pressed',trees.includes(i))
+ })
+ trees.forEach((a,k)=>trees.slice(k+1).forEach(b=>{
+  let d=Math.abs(a-b)
+  counts[Math.min(d,12-d)-1]++
+  let [x,y]=xy(a),[u,v]=xy(b)
+  lines+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>'
+ }))
+ document.querySelector('svg').innerHTML=lines
+ if(saved.length===2)return
+ $('marks').innerHTML=counts.map((n,i)=>'<div class="'+(n===1?'ok':n?'over':'')+'">'+(i+1)+'</div>').join('')
+ let repeats=counts.map((n,i)=>n>1?i+1:0).filter(Boolean)
+ $('clear').textContent='Lift all trees'
+ $('feedback').textContent=trees.length+' of 4 planted. '+(repeats.length?'Repeated distances — '+repeats.join(', ')+'. Lift a tree to adjust.':'Green marks the distances you have.')
+ if(counts.every(n=>n===1)){
+  if(saved.length && longest(saved[0])===longest(trees)){
+   $('feedback').textContent='That’s the first plan again. Try changing the longest run of empty beds.'
+   return
+  }
+  saved.push(trees.slice())
+  page()
+  if(saved.length===2)$('plans').firstChild.focus({preventScroll:true})
+  else $('feedback').textContent="First plan saved. Tap a tree to lift it."
+ }
+}
+$('reset').onclick=()=>{trees=[];saved=[];done=false;page();draw()}
+$('clear').onclick=()=>{trees=[];draw()}
+page();draw()
+</script>
+</html>

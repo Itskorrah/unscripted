@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The small ads · A printer’s keepsake</title>
+<style>
+*{box-sizing:border-box}
+body{color:#242624;background:#d0c5b1;margin:0;padding:clamp(0px,3vw,40px);font:18px/1.4 Georgia,serif}
+main{background:#fff9eb;max-width:740px;margin:auto;padding:clamp(19px,5.4vw,65px);box-shadow:0 3px 18px #45341d33}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header,small,button,input,footer{font:600 13px/1.5 'Courier New',monospace}
+header{letter-spacing:.12em;border-bottom:4px double;padding-bottom:9px}
+h1{font:italic normal clamp(42px,9vw,80px)/1 Georgia,serif;letter-spacing:-.055em;margin:24px 0 14px}
+b,h1,#count,.fixed,output{color:#982c22}
+p{margin:.65em 0}
+form{display:flex;gap:7px;margin:16px 0 6px}
+input,button{font-size:16px;border:1px solid #716755;padding:7px 12px}
+input{min-width:0;width:11em;background:#fffcf5;color:inherit}
+button{background:#242624;color:white;cursor:pointer}
+button:hover,button:focus-visible{background:#982c22}
+#status{display:block;min-height:2.8em}
+article{border-block:1px solid;padding:10px 0;font-size:clamp(19px,3.3vw,23px)}
+#lines p{line-height:1.6;margin:.52em 0;padding-left:1.35em;position:relative}
+#lines p::before{content:attr(data-n);position:absolute;left:0;top:.53em;font:14px monospace;color:#7c7163}
+#lines span{padding:.16em 0;cursor:pointer}
+#lines span:hover,.fixed{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a42c21}
+#lines p.done span{cursor:default;text-decoration:none}
+#lines p.done .fixed{font-style:italic;font-weight:bold}
+#lines p[data-tip]::after{display:block;content:attr(data-tip);color:#982c22;font:14px/1.3 monospace}
+#lines p.done::before{color:#982c22;content:'✓'}
+.sign{text-align:right;font-style:italic;margin-right:1em}
+footer{margin-top:16px}
+output{letter-spacing:.09em;font-size:24px;white-space:pre}
+#hint{background:none;border:0;color:#67261e;text-decoration:underline;padding:5px;font-size:14px}
+#reach{width:100%;background:#982c22;margin-top:16px}
+aside{max-width:350px;margin:36px auto 10px;background:#eee7d8;box-shadow:1px 2px 4px #34211040;padding:17px 22px;transform:rotate(-1.4deg)}
+aside h2{text-align:center;font:900 1.3em Georgia,serif;border-block:3px double;margin:.2em 0;letter-spacing:.15em}
+aside p{text-align:justify;line-height:1.15}
+aside small{display:block;text-align:center}
+@media(max-width:400px){form button{padding-inline:7px}#lines p{padding-left:1em}}
+</style>
+<main>
+<header><span>PRINTER’S LANE</span><span id="count">0 / 7</span></header>
+<h1>The small ads</h1>
+<p>Nan has hidden a newspaper clipping. In each numbered line, two neighbouring letters have traded places. Every misprint is a real word.</p>
+<p><b>Tap the odd word</b> to set it right, or type the corrected word below. The first letters of your repairs tell you where to look.</p>
+<form><input aria-label="Corrected word" placeholder="Corrected word" required autocomplete="off" autocapitalize="none" spellcheck="false"><button>Set type</button></form>
+<small id="status" role="status">You can start on any line.</small>
+<article>
+<p><i>Dear Kit,</i></p>
+<p>You asked which of us made the first move.</p>
+<div id="lines"></div>
+<p>Her answer was in the small ads. I cut it out with the good scissors.</p>
+<p class="sign">Love, Nan</p>
+</article>
+<footer><span>LOOK IN THE</span><output aria-label="Hiding place"></output><button id="hint">A hint</button></footer>
+<button id="reach" hidden>Reach into the left pocket →</button>
+<aside tabindex="-1" hidden>
+<small>THE EVENING STAR  ◆  MONDAY</small>
+<h2>PERSONAL</h2>
+<p><strong>TO THE POET</strong> who brings the milk. The girl who sets the type would like to take you to the pictures. Friday, six, under the clock. Wear the geranium.</p>
+<p>There was room for one more line so I have set your name again.</p>
+<p style="text-align:center;font-size:1.6em;font-style:italic">June</p>
+</aside>
+<noscript>This puzzle needs JavaScript enabled in your browser.</noscript>
+</main>
+<script>
+const copy = [
+['At seventeen I wore enough rogue to stop a tram.', 'rogue', 'rouge'],
+['On Fridays I tucked a geranium behind one era.', 'era', 'ear'],
+['That was the day the diary sent me up to Printer’s Lane.', 'diary', 'dairy'],
+['I tried to look causal as I passed the window where your gran set type.', 'causal', 'casual'],
+['One week I slipped a few lines of my won under the string round her bottles.', 'won', 'own'],
+['She held the scrap at an angel to catch the light.', 'angel', 'angle'],
+['On Monday my poem ran with my name in full, just below the report of a murder trail.', 'trail', 'trial']
+]
+const $ = q => document.querySelector(q)
+const answer = copy.map(()=>'_')
+const tell = s => $('#status').textContent = s
+function update(){
+  const n = answer.filter(c=>c!=='_').length
+  $('output').textContent = answer.slice(0,3).join('')+' '+answer.slice(3).join('')
+  $('#count').textContent = n+' / 7'
+  if(n===7){
+    tell('All set. Look in the '+$('output').textContent.toLowerCase()+'.')
+    $('form').hidden = $('#hint').hidden = true
+    $('form').style.display='none'
+    $('#reach').hidden=false
+    $('#reach').focus()
+  }
+}
+const rows=copy.map(([line,bad,good],i)=>{
+  const row=document.createElement('p')
+  row.dataset.n=i+1
+  let target
+  for(const word of line.split(/([A-Za-z’]+)/)){
+    if(!/^[A-Za-z]/.test(word)){ row.append(word); continue }
+    const el=document.createElement('span')
+    el.textContent=word
+    if(word===bad) target=el
+    el.onclick=()=>{
+      if(answer[i]!=='_') return
+      if(el===target) repair(i)
+      else row.dataset.tip=tell('“'+word+'” belongs here. Read line '+(i+1)+' aloud.')
+    }
+    row.append(el)
+  }
+  $('#lines').append(row)
+  return {row,target}
+})
+function repair(i){
+  if(answer[i]!=='_'){tell('That word is already set.');return}
+  const [,bad,good]=copy[i]
+  const {row,target}=rows[i]
+  target.textContent=good
+  target.className='fixed'
+  row.className='done'
+  delete row.dataset.tip
+  answer[i]=good[0].toUpperCase()
+  tell('Line '+(i+1)+' · '+bad+' becomes '+good+'. Check the initials below the letter.')
+  update()
+}
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const input=$('input')
+  const i=copy.findIndex(x=>x[2]===input.value.trim().toLowerCase())
+  if(i<0){tell('Try another correction. Swap just two letters side by side.');input.select();return}
+  input.value=''
+  input.focus()
+  repair(i)
+}
+$('#hint').onclick=()=>{
+  const i=answer.indexOf('_')
+  const [,a,b]=copy[i]
+  const k=[...a].findIndex((c,j)=>c!==b[j])
+  rows[i].row.dataset.tip=tell('Line '+(i+1)+' · Find “'+a+'” and reverse the letters “'+a.slice(k,k+2)+'”.')
+  rows[i].row.scrollIntoView({block:'center'})
+}
+$('#reach').onclick=()=>{
+  $('#reach').hidden=true
+  $('aside').hidden=false
+  $('aside').focus()
+}
+update()
+</script>
+</html>

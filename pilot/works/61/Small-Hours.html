@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Small Hours • Lost property</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183630;--paper:#faf3dc;--gold:#ffce70;--red:#a03724}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.4 Georgia,serif}
+main{width:min(980px,92%);margin:36px auto}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+small,footer,nav,.tag,.stamp,.action,#message{font:bold 12px/1.35 'Courier New',monospace;letter-spacing:1.4px;text-transform:uppercase}
+header{border-block:1px solid #ffffff57;padding:10px 0;color:var(--gold)}
+.logo{display:inline-block;width:42px;height:12px;margin-right:10px;vertical-align:middle;transform:skew(-30deg);background:repeating-linear-gradient(0deg,currentColor 0 2px,transparent 2px 5px)}
+h1{font:normal clamp(58px,10vw,106px)/1 Georgia,serif;letter-spacing:-.055em;margin:27px 0 10px}
+i{color:var(--gold)}
+.intro{margin:12px 0 34px;font-size:clamp(17px,2vw,20px)}
+section{display:grid;grid-template-columns:1fr 1.25fr;gap:36px}
+nav{margin-bottom:13px;color:var(--gold)}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+button:focus-visible{outline:3px solid #ffad52;outline-offset:4px}
+#shelf{display:grid;gap:10px}
+.ticket{background:var(--paper);color:var(--ink);display:flex;padding:0;width:100%;text-align:left;align-items:stretch;box-shadow:1px 4px 0 #0a201b;border-radius:3px}
+.ticket:hover,.ticket[aria-pressed=true]{background:var(--gold)}
+.tag{display:grid;place-items:center;width:56px;flex:none;font-size:17px;letter-spacing:0;color:var(--red);border-right:1px dashed #18363073;position:relative}
+.tag:after,.tag:before{content:'';position:absolute;background:var(--ink);width:12px;height:6px;right:-6px;top:0;border-radius:0 0 10px 10px}
+.tag:after{top:auto;bottom:0;transform:rotate(180deg)}
+.item{flex:auto;padding:14px 18px}
+.item strong{font-size:21px;font-weight:normal;display:block}
+.item span{font:14px/1.35 Arial,sans-serif;display:block;margin-top:4px}
+.done,.done:hover{background:#bdd0b5}
+.done .item{text-decoration:line-through}
+.done .item span{display:none}
+#desk{display:flex;flex-direction:column}
+.turn{background:none;padding:0 8px;font:23px/1 Georgia}
+.turn:hover{color:white}
+article{margin:0 6px 0 0;background:#fff8e7;color:var(--ink);box-shadow:4px 4px 0 -1px #c8bd9f,8px 8px 0 -2px #ece0c4;padding:clamp(18px,3vw,34px);transform:rotate(.45deg);flex:auto;display:flex;flex-direction:column}
+.line{border-bottom:3px double currentColor;padding-bottom:12px;color:var(--red)}
+blockquote{margin:26px 0 14px;letter-spacing:-.02em;font-size:clamp(22px,2.45vw,28px);line-height:1.32}
+address{font-size:19px}
+#post{margin-top:auto}
+#post p{margin:16px 0 0}
+.stamp{display:inline-block;border:3px double var(--red);padding:5px 9px;color:var(--red);transform:rotate(-3deg);margin-top:20px}
+.action{font-size:13px;padding:15px;background:var(--ink);color:var(--paper);width:100%;border-radius:2px}
+.action:hover{background:#30564a}
+.action:disabled{background:#e5ddc7;color:#525749;cursor:default}
+#message{color:var(--red);letter-spacing:.6px;text-transform:none;min-height:36px;padding-top:10px}
+footer{border-top:1px solid #ffffff57;padding-top:16px;margin-top:32px;color:#d2d7c4}
+footer button{background:none;text-decoration:underline;text-underline-offset:4px;padding:5px}
+dialog{background:var(--gold);border:none;max-width:min(92%,460px);padding:32px;color:var(--ink)}
+dialog::backdrop{background:#071c18db}
+h2{font:normal 40px/1.1 Georgia;margin:20px 0}
+[hidden]{display:none}
+@media(max-width:730px){
+main{margin:18px auto}header small,footer{font-size:10px;letter-spacing:.7px}.logo{width:22px;margin-right:6px}
+section{display:flex;flex-direction:column-reverse;gap:24px}.intro{margin:8px 0 18px}
+.item{padding:8px 12px}.item strong{font-size:18px}.item span{font-size:13px}
+.tag{width:40px}blockquote{margin:13px 0 8px;font-size:20px}nav{margin-bottom:8px}
+#message{min-height:30px}.action{padding:12px}h1{margin:15px 0 0}
+}
+</style>
+<main>
+<header><small><b class="logo"></b>Bellwater Station</small><small>Lost property &nbsp; / &nbsp; 05.10</small></header>
+<h1>Small <i>Hours</i></h1>
+<p class="intro">Five odd things came off the last train. Pick a tag for each claim, then send the item home.</p>
+<section>
+<div>
+<nav>On the shelf <span id="count"></span></nav>
+<div id="shelf"></div>
+</div>
+<div id="desk">
+<nav><button aria-label="Previous claim" class="turn" id="prev">←</button><span id="position"></span><button class="turn" aria-label="Next claim" id="next">→</button></nav>
+<article aria-live="polite">
+<div class="line"><small id="number"></small><small>Passenger copy</small></div>
+<blockquote id="letter"></blockquote><address id="name"></address>
+<div id="post"></div>
+<div id="message" role="status"></div>
+<button class="action" id="send"></button>
+</article>
+</div>
+</section>
+<footer><span>First departure &nbsp; 05.40</span><button id="end" hidden>Read the ending</button><button id="reset">Start again</button></footer>
+</main>
+<dialog id="morning" aria-labelledby="closing">
+<small>05.40 &nbsp; / &nbsp; End of shift</small>
+<h2 id="closing">A minute of your own</h2>
+<p>As the train pulls away, a little gold minute rolls out from under the till.</p>
+<p>It has your initials on it, scratched into the rim with the point of a compass. You remember doing that in the back row of a geography class, one long summer before you learnt to read a roster.</p>
+<p>You take it outside and spend the whole thing watching a sparrow have a bath in the dent in the roof of a car.</p>
+<form method="dialog"><button class="action">Back to the claims</button></form>
+</dialog>
+<script>
+const records=[
+ ['A square of sun','Wire grid in the light. A few ginger hairs.','We moved above the bakery in June. All day she sits under the new window and waits for the old house to come on.','Vi, flat 2','Vi lays it on the lino. The cat turns round twice in the light and, for the first time since June, shows the ceiling her belly.'],
+ ['An inland tide','Small enough to carry in a pocket. Smells of salt.','My boy found it on his first trip to the coast. Now when he holds it to his ear, all he gets is the dishwasher.','Frank, carriage B','He listens for a long time. “Dad,” he says at last, “you’re still in there telling me to put my hat on.”'],
+ ['A spare beat','One quick brass click. Keeps slipping between ticks.','We can still manage the foxtrot. It’s the waltz that tips us sideways. Our wedding is on Saturday.','Nell & June','At the reception they turn so slowly that a small boy gets all the way round them on his knees, driving a bread roll.'],
+ ['A good long pause','Six seconds, folded neatly into a timetable.','Mum has to dig a bit for her words these days. I keep handing her mine before she’s finished looking.','Kit, ticket office','Kit unfolds it over breakfast. “Delphiniums,” says Mum, and then, with great satisfaction, “the blue bastards.”'],
+ ['An echo','Answers to “one, two”. Slightly out of breath.','They filled the pedestrian tunnel with books. A fine little library, but how am I meant to practise projecting to the back row?','Len, amateur dramatic society','Len tries the first line of his speech under the bridge. From the far bank it comes back to him, a little more confident.']
+]
+const el=id=>document.getElementById(id), order=[2,4,0,1,3], filed=new Set()
+let page=0, chosen=-1
+const buttons=records.map(([title,detail],i)=>{
+ const b=document.createElement('button')
+ b.className='ticket'
+ b.innerHTML='<span class="tag">0'+(i+1)+'</span><span class="item"><strong>'+title+'</strong><span>'+detail+'</span></span>'
+ b.onclick=()=>{
+  if(filed.has(i)){page=order.indexOf(i);chosen=-1}
+  else if(filed.has(order[page])){page=order.findIndex(j=>!filed.has(j));chosen=i}
+  else chosen=chosen===i?-1:i
+  draw()
+  if(innerWidth<=730)el('desk').scrollIntoView({block:'nearest'})
+ }
+ el('shelf').append(b)
+ return b
+})
+function draw(){
+ const id=order[page], r=records[id], done=filed.has(id)
+ buttons.forEach((b,i)=>{
+  b.classList.toggle('done',filed.has(i))
+  b.setAttribute('aria-pressed',chosen===i)
+  b.querySelector('.tag').textContent=filed.has(i)?'✓':'0'+(i+1)
+ })
+ el('position').textContent='Claim '+(page+1)+' of 5'
+ el('number').textContent='Form LP / '+(217+page)
+ el('count').textContent=filed.size+' of 5 returned'
+ el('letter').textContent='“'+r[2]+'”'
+ el('name').textContent='— '+r[3]
+ el('post').innerHTML=done?'<span class="stamp">Returned · '+r[0]+'</span><p>'+r[4]+'</p>':''
+ el('message').textContent=''
+ el('send').disabled=!done&&chosen<0
+ el('send').textContent=done?(filed.size===5?'Finish shift →':'Next open claim →'):chosen<0?'Choose a tag':'Return tag 0'+(chosen+1)+' →'
+ el('end').hidden=filed.size!==5
+}
+function move(step,skip=false){
+ do page=(page+5+step)%5
+ while(skip&&filed.has(order[page]))
+ chosen=-1
+ draw()
+}
+el('prev').onclick=()=>move(-1)
+el('next').onclick=()=>move(1)
+el('end').onclick=()=>el('morning').showModal()
+el('send').onclick=()=>{
+ if(filed.has(order[page]))return filed.size===5?el('end').click():move(1,true)
+ if(chosen!==order[page]){
+  el('message').textContent='That belongs to another traveller. Try a different tag.'
+  return
+ }
+ filed.add(chosen)
+ chosen=-1
+ draw()
+}
+el('reset').onclick=()=>{
+ if(!filed.size||filed.size===5||confirm('Put all the finds back on the shelf?')){
+  filed.clear();page=0;chosen=-1;draw()
+ }
+}
+draw()
+</script>
+</html>

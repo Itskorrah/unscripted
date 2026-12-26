@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selvedge · Two-colour chart reader</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:670px;padding:16px;background:#faf5e9;color:#173f41;font:17px/1.4 system-ui}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font:italic bold 36px Georgia,serif;margin:0}
+button,select,input,textarea{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid;border-radius:6px;padding:10px}
+input,textarea{cursor:text;min-width:0;width:100%}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #be431d;outline-offset:2px}
+label{display:block}
+textarea{display:block;white-space:pre;font:16px/1.12 monospace;letter-spacing:2px;margin:6px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+select{display:block;width:100%;padding:10px 4px}
+.primary{background:#173f41;color:white;font-weight:bold}
+#chart{background:#e4dfcf;max-height:42vh;overflow:auto;border-block:2px solid}
+#rows{margin:auto;padding:8px 5px;width:max-content}
+.line{display:flex;align-items:center}
+.line button{font:12px monospace;color:inherit;position:sticky;left:0;padding:0;border:0;background:#e4dfcf;width:36px;height:25px}
+.active button{background:#bd431c}.line button:hover{text-decoration:underline}
+i{width:24px;height:24px;background:white;border:1px solid #dedaca}
+.dark{background:#173f41}
+.active{background:#bd431c;color:white}
+.here{border:3px solid #ff8a42;box-shadow:inset 0 0 0 1px #412817}
+#cue{padding:14px 0;border-bottom:1px solid}
+strong,b{display:block}
+strong{font: bold clamp(28px,6vw,42px) Georgia,serif;overflow-wrap:anywhere;padding:2px 0}
+b{color:#a03612}
+small{display:block}
+#problem{color:#a03612}
+@media(max-width:450px){i{width:16px;height:16px}.line button{height:20px;width:30px}}
+</style>
+<header><h1>Selvedge</h1><button id="edit">Edit chart</button></header>
+<main id="reader">
+<div id="chart" tabindex="0" aria-label="Chart. Choose a row number to jump to its first run."><div id="rows"></div></div>
+<div id="cue" aria-live="polite" aria-atomic="true"></div>
+<div class="pair"><button id="back">← Back</button><button id="next" class="primary">Next run →</button></div>
+<small>Orange outlines mark the current run. Tap a row number to restart that row. Use the arrow keys to step through runs.</small>
+<p><small>Sample chart · Night moth</small></p>
+</main>
+<form id="setup" hidden>
+<label>Paste a rectangular chart as it looks from the front. Use <bdi>#</bdi> and dots only. Row 1 is the bottom line.
+<textarea id="pattern" rows="10" spellcheck="false" autocapitalize="off"></textarea></label>
+<div class="pair">
+<label># yarn<input id="ink" value="Pine" required maxlength="24"></label>
+<label>. yarn<input id="paper" value="Cream" required maxlength="24"></label>
+<label>Start row 1<select id="edge"><option>At right</option><option>At left</option></select></label>
+<label>Next row<select id="turn"><option>Turn</option><option>Same edge</option></select></label>
+</div>
+<p>Choose Turn to reverse direction after each row. Each square counts as one stitch. Limit 120 columns × 200 rows.</p>
+<p>Starting again resets your place. Keep a separate copy of your chart. Closing or refreshing clears your work.</p>
+<p id="problem" role="alert"></p>
+<button class="primary">Start row 1</button> <button type="button" id="cancel">Cancel</button>
+</form>
+<script>
+const $=id=>document.getElementById(id)
+const sample=`...............
+....#.....#....
+.....#...#.....
+.#....#.#....#.
+.###...#...###.
+.#####.#.#####.
+.#..#######..#.
+.##.#######.##.
+..###########..
+....#######....
+...####.####...
+..##.#...#.##..
+..#.........#..
+...............
+`.trim()
+let config={text:sample, names:['Cream','Pine'], edge:0, turn:0}
+let runs, index, width, height
+function build(){
+ const lines=config.text.split('\n').reverse()
+ height=lines.length
+ width=lines[0].length
+ const rows=$('rows')
+ rows.replaceChildren()
+ runs=[]
+ lines.forEach((line,y)=>{
+   const bar=document.createElement('div')
+   bar.className='line'
+   const jump=document.createElement('button')
+   jump.textContent=y+1
+   jump.setAttribute('aria-label','Restart row '+(y+1))
+   const first=runs.length
+   jump.onclick=()=>show(first)
+   bar.append(jump)
+   const cells=Array.from(line,c=>{
+     const cell=document.createElement('i')
+     if(c==='#') cell.className='dark'
+     bar.append(cell)
+     return cell
+   })
+   rows.prepend(bar)
+   const left=Boolean(config.edge) !== (!config.turn && y%2===1)
+   if(!left) cells.reverse()
+   for(let a=0,z;a<width;a=z){
+     z=a+1
+     while(z<width && cells[z].className===cells[a].className) z++
+     runs.push({bar,y,left,a,z,name:config.names[+!!cells[a].className],cells:cells.slice(a,z)})
+   }
+ })
+ index=-1
+ $('reader').querySelector('p').hidden=config.text!==sample
+ closeEditor()
+ show(0)
+}
+function show(n){
+ if(n<0||n>runs.length)return
+ const old=runs[index]
+ if(old){
+   old.bar.classList.remove('active')
+   old.cells.forEach(c=>c.classList.remove('here'))
+ }
+ index=n
+ const run=runs[n]
+ $('next').disabled=!run
+ $('back').disabled=!n
+ $('next').textContent=n===runs.length-1?'Finish':'Next run →'
+ const cue=$('cue')
+ cue.replaceChildren()
+ function say(tag,text){
+   const el=document.createElement(tag)
+   el.textContent=text
+   cue.append(el)
+ }
+ if(!run){
+   say('strong','Chart complete')
+   say('span',height+' rows · '+height*width+' stitches')
+   return
+ }
+ const {bar,y,left,a,z,name,cells}=run
+ bar.classList.add('active')
+ cells.forEach(c=>c.classList.add('here'))
+ say('b','Row '+(y+1)+' of '+height+' · '+(left?'Left to right →':'← Right to left'))
+ say('strong',(z-a)+' × '+name)
+ say('span','Count '+z+' of '+width+(z===width?' · End of row':''))
+ const box=$('chart'), rect=box.getBoundingClientRect()
+ const target=cells[0].getBoundingClientRect()
+ box.scrollTop+=target.top-rect.top+(target.height-box.clientHeight)/2
+ box.scrollLeft+=target.left-rect.left+(target.width-box.clientWidth-36)/2
+}
+$('next').onclick=()=>show(index+1)
+$('back').onclick=()=>show(index-1)
+document.addEventListener('keydown',e=>{
+ if($('reader').hidden || e.altKey || e.ctrlKey || e.metaKey || e.target===$('chart'))return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault()
+   show(index+(e.key==='ArrowLeft'?-1:1))
+ }
+})
+$('edit').onclick=()=>{
+ $('pattern').value=config.text
+ $('paper').value=config.names[0]
+ $('ink').value=config.names[1]
+ $('turn').selectedIndex=config.turn
+ $('edge').selectedIndex=config.edge
+ $('problem').textContent=''
+ $('reader').hidden=$('edit').hidden=true
+ $('setup').hidden=false
+ $('pattern').focus()
+}
+function closeEditor(){
+ $('reader').hidden=$('edit').hidden=false
+ $('setup').hidden=true
+ $('edit').focus()
+}
+$('cancel').onclick=()=>{closeEditor();show(index)}
+$('setup').onsubmit=e=>{
+ e.preventDefault()
+ const text=$('pattern').value.replace(/^\n+|\n+$/g,'')
+ const lines=text.split('\n')
+ const names=[$('paper').value.trim(),$('ink').value.trim()]
+ const issue=$('problem')
+ if(lines.length>200||lines[0].length>120)return issue.textContent='Maximum 120 columns and 200 rows.'
+ const bad=lines.findIndex(l=>!l||l.length!==lines[0].length||/[^.#]/.test(l))
+ if(bad>=0)return issue.textContent='Check line '+(bad+1)+' from the top. Use equal widths, only # and dots, and no spaces.'
+ if(!names.every(Boolean)||names[0].toLowerCase()===names[1].toLowerCase())return issue.textContent='Give each yarn a different name.'
+ config={text,names,edge:$('edge').selectedIndex,turn:$('turn').selectedIndex}
+ build()
+}
+build()
+</script>
+</html>

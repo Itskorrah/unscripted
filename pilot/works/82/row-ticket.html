@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Row Ticket · flat knitting</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:48rem;padding:3rem 1rem;background:#f6f1e7;color:#242922;font:17px/1.5 system-ui,sans-serif}
+header{border-top:6px solid #204c40;padding-top:1rem}
+h1{font:normal 3.35rem/1 Georgia,serif;letter-spacing:-.045em;margin:.4rem 0}
+small,strong{color:#994222;font-weight:750;font-size:.8rem;text-transform:uppercase;letter-spacing:.075em}
+form{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin:1.7rem 0}
+form label{min-width:0;font-size:.93rem;font-weight:600}
+input[type=number],button{display:block;width:100%;border:1px solid #878272;border-radius:5px;background:#fffdf7;padding:.55rem .75rem;color:inherit;font:inherit;margin:.3rem 0 0}
+input[type=number]{font:1.25rem monospace}
+button{background:#204c40;color:white;border:none;cursor:pointer;font-weight:650}
+button+button{background:transparent;color:#204c40;border:1px solid}
+button:disabled{opacity:.45;cursor:default}
+h2{font:normal 1.7rem Georgia,serif;margin:0}
+aside{position:sticky;top:0;background:#204c40;color:white;padding:.7rem;z-index:1;font-variant-numeric:tabular-nums}
+section{margin:1rem 0 2rem}
+article{background:#fffdf7;padding:.85rem 1rem;border-bottom:1px dashed #aaa593;break-inside:avoid}
+article label{display:flex;align-items:center;gap:.8rem;cursor:pointer}
+article input{width:1.4rem;height:1.4rem;accent-color:#204c40;flex:none;margin:0}
+article:has(:checked){background:#e2e9da}
+article p{margin:.3rem 0 0;font-size:.94rem}
+b{display:block;font:600 1.04rem/1.75 monospace}
+#problem{color:#9d3111}
+@media print{
+body{background:white;color:black;padding:0;font-size:11pt}
+form,aside,header p,header small{display:none}
+h1{font-size:21pt;margin-bottom:1rem}
+article{padding:.5rem .2rem}
+article p,b{font-size:10pt}
+}
+</style>
+<header>
+<small>Flat knitting &nbsp; / &nbsp; one plain knit row</small>
+<h1>Row Ticket</h1>
+<p>Space increases or decreases across a row. Count the stitches on either needle at each stop to catch a slip early.</p>
+</header>
+<form id="settings">
+<label>Starting stitches<input type="number" required min="1" max="999" value="105"></label>
+<label>Finishing stitches<input type="number" required min="1" max="999" value="88"></label>
+<label>Knit plain at each end<input type="number" required min="0" max="499" value="3"></label>
+<label>Block size limit <input aria-label="Maximum starting stitches per section" type="number" required min="2" max="100" value="20"></label>
+<button>Make ticket</button>
+<button type="button" id="paper">Print ticket</button>
+</form>
+<p role="alert" id="problem"></p>
+<main></main>
+<script>
+function plan(start,finish,edge,limit){
+  const n=start-2*edge, d=Math.abs(finish-start), inc=finish>start
+  if(n<0) throw Error('The two plain ends overlap. Reduce the edge count.')
+  if(d && inc && d>=n) throw Error('Use fewer increases or smaller plain ends. Each M1 needs its own gap inside the middle section.')
+  if(!inc && 2*d>n) throw Error('Too few middle stitches. Each k2tog needs two. Reduce the plain ends or decrease over more rows.')
+  const rows=[]
+  let spent=0, made=0, r
+  function emit(op,take){
+    if(!r || r.used+take>limit){
+      r={used:0,got:0,steps:[]}
+      rows.push(r)
+    }
+    spent+=take
+    made++
+    r.used+=take
+    r.got++
+    r.left=start-spent
+    r.right=made
+    const last=r.steps.at(-1)
+    if(op==='k' && last?.op==='k') last.count++
+    else r.steps.push({op,count:1})
+  }
+  function knitTo(at){
+    while(spent<at) emit('k',1)
+  }
+  // Centre each operation in its share, rounding half stitches forward.
+  for(let i=0;i<d;i++){
+    const centre=(2*i+1)*n/(2*d)
+    knitTo(edge+Math.round(centre-(inc?0:1)))
+    emit(inc?'M1':'k2tog',inc?0:2)
+  }
+  knitTo(start)
+  return rows
+}
+function instructions(row){
+  return row.steps.map(s=>s.op==='k'?'k'+s.count:s.op).join(' · ')
+}
+const form=document.querySelector('form'), main=document.querySelector('main')
+const paper=document.querySelector('#paper'), problem=document.querySelector('#problem')
+function clearTicket(){
+  main.replaceChildren()
+  paper.disabled=true
+  problem.textContent=''
+}
+function render(){
+  clearTicket()
+  const [a,b,e,m]=Array.from(form.querySelectorAll('input'),i=>i.valueAsNumber)
+  let rows
+  try{rows=plan(a,b,e,m)}catch(err){problem.textContent=err.message;return}
+  const legend=b>a?'M1 means make one stitch from the strand between stitches, using your preferred twisted lift. Work it before slipping a marker at that gap.':b<a?'k2tog means knit the next two stitches together as one.':'Knit every stitch.'
+  main.innerHTML=`<h2>${a} → ${b} stitches</h2>
+  <p>${Math.abs(b-a)} ${a>b?'decreases':'increases'} · ${e} plain stitches reserved at each end, included in the steps.</p>
+  <p>Start with all stitches on the left needle. Read from the top. k3 means knit three. ${legend}</p>
+  <p>Optional markers go between blocks. Count each block’s <em>take</em> on the original row. The limit counts starting stitches. Check both totals before ticking in sequence. Unticking clears all later ticks. If a count differs, review that block first.</p>
+  <aside role="status"></aside><section>${rows.map((r,i)=>`
+  <article><label><input type="checkbox"><span>
+  <strong>Block ${i+1} &nbsp; / &nbsp; Take ${r.used} · make ${r.got}</strong>
+  <b>${instructions(r)}</b></span></label>
+  <p>Afterwards &nbsp; Left needle <strong>${r.left}</strong> &nbsp; Right needle <strong>${r.right}</strong></p></article>`).join('')}</section>
+  <p>Ticks clear when you edit a number, remake the ticket or close this page.</p>`
+  const checks=[...main.querySelectorAll('input')]
+  function update(){
+    const next=checks.findIndex(c=>!c.checked)
+    checks.forEach((c,i)=>c.disabled=i>0 && !checks[i-1].checked)
+    main.querySelector('aside').textContent=next<0?
+      'All checked · '+b+' stitches on the right needle':
+      'Next check · block '+(next+1)+' of '+rows.length
+  }
+  checks.forEach((c,i)=>c.onchange=()=>{
+    checks.forEach((other,j)=>{if(j>i)other.checked=false})
+    update()
+  })
+  update()
+  paper.disabled=false
+}
+form.oninput=clearTicket
+form.onsubmit=event=>{event.preventDefault();render()}
+paper.onclick=()=>window.print()
+render()
+</script>
+</html>
