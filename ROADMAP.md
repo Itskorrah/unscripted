@@ -1,30 +1,20 @@
-# Roadmap
+# What would change our minds?
 
-This is a set of potential directions, not a promise or a list of implemented features. Preserve the lightweight V1 baseline before experimenting.
+V1 is [frozen in Git](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1). V2 is a smaller protocol with [initial evidence](PILOT.md). The next decision is whether its creative guidance earns its place.
 
-| Stage | Direction | Status |
+## Next experiments
+
+| Question | Test | Decision |
 |---|---|---|
-| V1 — Skill | Portable, explicit-only independent ideation and execution | Initial source and documentation |
-| V2 — Research | Investigate better opportunity discovery, novelty checks and evidence quality | Proposed |
-| V3 — Studio | Optional independent research and critique agents, without imposing a creative persona | Proposed |
-| V4 — Arena | Reproducible experiments across models, reasoning levels and agent hosts | Proposed |
-| V5 — Evolution | Separate rounds in which models revisit and improve their own creations | Proposed |
+| Does V2 improve the work? | Repeat the [three-way comparison](EVALUATION.md) with independent reviewers who see only the work and essential instructions first. Hold model, host and budget fixed. | If a minimal prompt matches V2 on value and completion, try removing creative direction while retaining the boundaries. |
+| Does the early challenge help? | Compare V2 against the same text with just the paragraph beginning “What could make this” removed. Look for a specific change that survived into the result. | Drop it if it mainly creates extra commentary or makes the work converge. |
+| Is the host steering the medium? | Repeat one unchanged condition across hosts, then try a different model on one host. Track purpose, mechanism and medium separately. | Address setup effects in the run instructions. Avoid steering future work away from a medium because it appeared often. |
+| When does outside evidence help? | Compare offline and public-research runs in otherwise matching environments. Check whether a source changed a decision. | Retain discretion unless evidence supports a stronger rule. Never expose private context to obtain more varied results. |
 
-## Immediate priorities
+## Host checks still needed
 
-1. Install and smoke-test the current package in Codex, Claude Code and Antigravity. Verify discovery, explicit invocation and non-invocation for unrelated tasks. Confirm platform-specific metadata against current documentation.
-2. Run several blank-slate experiments per host in separate, comparably provisioned workspaces. Preserve results, tool access, model/version, settings, execution budget, duration and interventions.
-3. Compare against a minimal blank-slate prompt and lighter/heavier versions of the protocol; use blind artifact review where practical.
-4. Add automated structural checks for metadata validity and parity of the two skill bodies if useful. Do not confuse these checks with real agent behaviour tests.
-5. Investigate packaging and optional installer conveniences only if actual adoption warrants them. Keep the core free of runtime dependencies.
-6. Decide on an explicit repository licence with the owner before advertising it as open-source licensed.
+- Try an actual model turn in a clean Codex CLI installation, including local project discovery under normal trust settings.
+- Test the packaged commands in Claude Code and Antigravity. Check for unwanted activation during ordinary work and explicit mentions in questions.
+- Exercise a stop **during** work, an access denial and a mid-run redirection. Inspect the workspace afterwards.
 
-## Experiment design
-
-Keep the evaluation separate from the creative run. Record actual outcomes, including incomplete or blocked runs, rather than discarding poor results. Vary one factor at a time where feasible. Model comparisons are confounded by different agent harnesses and tool access; report these limitations.
-
-Possible experimental factors: protocol length, research depth, critique method, reasoning effort, tool budget, host and model. Avoid mandatory research or elaborate scoring procedures unless testing demonstrates a benefit. Prefer optional modules over a monolithic prompt.
-
-## Definition of progress
-
-An improvement should demonstrate stronger independent idea selection, real utility, differentiation, quality of execution, or verification without materially increasing creative bias or weakening user control. More instructions and more features are not themselves evidence of progress.
+Keep the human review separate from the creative run. A critic, a benchmark service or a second pass would change the experiment. Introduce one only to answer a specific question, and retain the original first attempt. No licence has been selected.

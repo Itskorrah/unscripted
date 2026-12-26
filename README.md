@@ -1,133 +1,79 @@
-# UNSCRIPTED v1.0
+# UNSCRIPTED
 
-**Intelligence without a creative brief.**
+**What would a model make if nobody gave it an idea?**
 
-No assigned problem. No prescribed solution. No predetermined outcome.
+Open an empty workspace. Start a fresh session. Run one command.
 
-UNSCRIPTED is a portable, manually invoked Agent Skill for blank-slate creative experiments. Instead of asking an AI to implement a human's idea, give it an empty workspace and let it discover, select, design, build, critique and deliver something it judges worth creating.
-
-```
+```text
 $unscripted
 ```
 
-The human supplies the environment and resources, not the creative direction. The agent owns the idea and execution decisions, not control over the human's machine.
+The model finds something worth doing, decides what form it should take and makes it. You get the work itself, a way to use or experience it, and a short account of what the model tried and what remains unproven.
 
-## Why this exists
-
-Most agent workflows start with a human-specified objective, domain, technology or design. Even broad brainstorming can be anchored by the operator's preferences. UNSCRIPTED deliberately removes that starting point to explore what different models produce when creative authorship is delegated to them.
-
-The original experiment began with one AI independently choosing a product idea and authoring a build brief for another AI. That led to a more ambitious question: what if the same portable skill could ask any capable agent to originate and execute an entire project without a creative brief?
-
-This is both a creative tool and a potential research instrument. The output might be software, a library, a game, an educational artifact, a simulation, or a form of invention we have not anticipated. No category is privileged.
-
-## What happens on invocation
-
-1. **Discover:** explore distinct opportunities without drawing on the operator's personal interests or earlier projects.
-2. **Research:** investigate problems, existing solutions, close substitutes and evidence where tools permit.
-3. **Decide:** select an idea independently, challenge assumptions, and pivot if evidence warrants it.
-4. **Design:** determine the name, audience, medium, architecture, aesthetics and scope.
-5. **Execute:** build a usable artifact rather than stopping at a proposal.
-6. **Challenge:** verify the core, inspect the result, and correct important weaknesses.
-7. **Deliver:** leave the artifact, usage instructions and an honest decision and verification record.
-
-This is a flexible protocol, not a prescribed product pipeline. It must not make all agents produce the same kind of thing. A small finished invention is preferable to an ambitious unfinished one.
+You control access, time, cost and when to stop. You can redirect the run at any point.
 
 ## Install
 
-Clone or download this repository:
+Get the [V2 package](https://github.com/Itskorrah/unscripted/tree/unscripted-v2) **outside** the workspace you intend to use. To clone this version, run the following.
 
 ```sh
-git clone https://github.com/Itskorrah/unscripted.git
+git clone --branch unscripted-v2 https://github.com/Itskorrah/unscripted.git
+cd unscripted
 ```
 
-Copy the entire appropriate `unscripted` folder into your host's skills directory (create the parent folder if needed). Do not overwrite an existing skill without checking it.
+Copy just the appropriate `unscripted` folder, including its contents, to the destination below. Check for an existing copy first. Keep the repository, examples and evaluation material out of the creative session.
 
-| Host | Source folder | Expected installed file | Invocation |
+| Local host | Copy from | Destination | Run |
 |---|---|---|---|
-| Codex | `shared/unscripted` | `~/.agents/skills/unscripted/SKILL.md` | `$unscripted` |
-| Claude Code | `claude/unscripted` | `~/.claude/skills/unscripted/SKILL.md` | `/unscripted` |
-| Google Antigravity | `shared/unscripted` | `~/.agents/skills/unscripted/SKILL.md` | `/unscripted` |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | [shared/unscripted](shared/unscripted) | `~/.agents/skills/unscripted` | `$unscripted` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | [claude/unscripted](claude/unscripted) | `~/.claude/skills/unscripted` | `/unscripted` |
+| [Antigravity](https://antigravity.google/docs/skills/) | [shared/unscripted](shared/unscripted) | `~/.agents/skills/unscripted` | `/unscripted` |
 
-On Windows, `~` refers to your user profile directory (usually `C:\Users\YourName`). For example, run these PowerShell commands from the cloned repository, selecting only the command for your host:
+Codex and Antigravity can share the same copy. That location makes the skill visible to both tools. For project-only use, the corresponding roots are `.agents/skills/` and `.claude/skills/`. In our [Codex CLI test](PILOT.md#what-we-verified) the user-level copy loaded on command. The project-only copy appeared in the list but did not load in that test.
+
+<details>
+<summary>Copy from PowerShell on Windows</summary>
+
+Run from the clone. Set `$useClaude` to `$true` for Claude Code.
 
 ```powershell
-# Codex / Antigravity
-New-Item -ItemType Directory -Force "$HOME/.agents/skills" | Out-Null
-Copy-Item -Recurse ./shared/unscripted "$HOME/.agents/skills/"
-
-# Claude Code
-New-Item -ItemType Directory -Force "$HOME/.claude/skills" | Out-Null
-Copy-Item -Recurse ./claude/unscripted "$HOME/.claude/skills/"
+$useClaude = $false
+$source = if ($useClaude) { './claude/unscripted' } else { './shared/unscripted' }
+$parent = if ($useClaude) { "$HOME/.claude/skills" } else { "$HOME/.agents/skills" }
+$target = Join-Path $parent 'unscripted'
+if (Test-Path -LiteralPath $target) { throw "Already installed at $target. Check it before upgrading." }
+New-Item -ItemType Directory -Force -Path $parent -ErrorAction Stop | Out-Null
+Copy-Item -Recurse -LiteralPath $source -Destination $target -ErrorAction Stop
 ```
 
-Check that the destination does not already exist before copying. Restart or refresh the agent if the skill is not visible. Project-local alternatives are `.agents/skills/` for Codex and Antigravity and `.claude/skills/` for Claude Code. Use only one copy per host unless you deliberately want a project override.
+</details>
 
-The Claude variant disables implicit model invocation via native frontmatter; Codex uses `agents/openai.yaml`. Antigravity relies on the explicit-only description; this is guidance, not an enforcement guarantee. Host paths and commands are intended configurations, not live-tested integrations; consult current host documentation if discovery differs.
+No installer, service, API key or runtime library is required by the skill. Your host and the work it creates may have their own requirements.
 
-No runtime dependencies, executable installer, external service or API key are required by the skill itself. Projects created by the agent may have their own dependencies.
+## Run it
 
-## Run your first experiment
+1. Open a dedicated writable folder in a fresh session. Disable personalisation and inherited project context where practical. Choose the model and budget in the host.
+2. Invoke the skill by itself. Leave the subject and medium open. Respond to permission prompts as usual.
+3. Try the result before reading `UNSCRIPTED.md`. Check what works without the creator there to explain it.
 
-1. Open a new, empty, writable workspace dedicated to the experiment. Do not open your home directory or an unrelated repository.
-2. Start a fresh session with the desired model. Choose the available reasoning effort and budget in the host UI.
-3. Invoke the skill with no arguments. Do not provide a topic, example, creative brief or preferred stack.
-4. Review permission prompts normally; decline access or external actions you do not want. You can stop the run at any time.
-5. Inspect the artifact and its `UNSCRIPTED.md` record.
+In an occupied folder, the skill asks the model to work in a new subdirectory. With no authorised place to write, it asks for the creation in the reply. For a one-shot comparison, log interruptions and treat follow-up work separately.
 
-For a one-shot experiment, do not give implementation feedback mid-run. If the agent reaches its limits, record that as an outcome. Subsequent improvement rounds are separate experiments.
+**Manual use only.** Codex and Claude Code have explicit invocation controls in their packages. Antigravity can select skills automatically, so the shared text also checks intent. Mentioning a command in a question can load instructions. Loading the instructions alone grants no permission to start.
 
-## Design principles
+A skill cannot isolate a machine, erase prior context, raise reasoning limits or guarantee originality. Keep normal sandbox and approval settings. Never give a model extra access just to make the experiment feel more autonomous.
 
-- **Creative independence:** no user preference mining, predefined domain or required technology.
-- **No sycophancy:** choose what seems genuinely worthwhile, not what the operator will likely praise.
-- **No imposed persona:** let the model's own judgement emerge rather than impersonating a founder or genius.
-- **Evidence over hype:** distinguish genuine differentiation from unsupported novelty claims.
-- **Execution over proposals:** deliver a demonstrably usable result when resources permit.
-- **Self-correction:** discard weak ideas, test actual behaviour and disclose failures.
-- **Voluntary delegation:** user instructions, safety rules, permissions and stop requests remain authoritative.
+## What changed in V2
 
-## What you receive
+[V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) asked for several candidates, suggested where to look and walked the model through a product development process. V2 removes the suggested minimum, examples, scoring advice and mandatory list of rejected ideas. The shared file went from 1,050 to 357 whitespace-separated words.
 
-The generated project should contain its artifact, necessary source files, usage instructions and an `UNSCRIPTED.md` containing the opportunity, alternative candidates, decision rationale, evidence and uncertainty, completion criteria, actual verification results and limitations. This is a concise decision record, not a private chain-of-thought transcript.
+One question does most of the work.
 
-## Compare agents
+> What could make this a poor choice even if it works exactly as intended?
 
-Run identical skill versions in separate, equally provisioned empty workspaces. Keep network access, tool permissions, usage/time limits and reasoning effort as comparable as possible. Do not show agents one another's ideas before their initial run. Record interventions and repeat trials; a single result reflects the model, harness, randomness and resources, not just model capability.
+The model can act on the answer while the idea is still cheap to change. It must also try the finished work. These are separate tests. A working result can be a bad idea, and a good idea can fail in use.
 
-Score actual artifacts after the fact using [EVALUATION.md](EVALUATION.md). The evaluation is intentionally separate from the model-facing protocol to reduce creative anchoring.
+The [pilot](PILOT.md) informed the rewrite. It exposed repeated choices even in fresh sessions. It cannot establish that one version is generally more creative. The [evaluation guide](EVALUATION.md) explains how to compare V2, V1 and a minimal instruction without showing the model the review criteria.
 
-## Repository layout
+## For maintainers
 
-```text
-README.md
-EVALUATION.md
-PROJECT_VISION.md
-ROADMAP.md
-shared/
-  unscripted/
-    SKILL.md
-    agents/
-      openai.yaml
-claude/
-  unscripted/
-    SKILL.md
-```
-
-- [Shared skill](shared/unscripted/SKILL.md): portable core.
-- [Claude variant](claude/unscripted/SKILL.md): same protocol with explicit-only invocation metadata.
-- [Codex metadata](shared/unscripted/agents/openai.yaml): invocation and UI configuration.
-- [Project vision](PROJECT_VISION.md): founding intent, principles and handover context for future developers.
-- [Roadmap](ROADMAP.md): optional research directions and validation priorities, not implemented features.
-
-## Status and limitations
-
-V1 is a lightweight instruction-based skill. The original package structure and configuration were checked, but the skill has not yet been executed in the three target hosts. No marketplace plugin, automated benchmark runner or external service is included.
-
-A skill is instructions, not a sandbox or a new independent AI. It cannot override host rules, force maximum reasoning, erase training or context biases, guarantee novelty, or prevent the operator from changing direction. Research, execution and file access depend on host capabilities. Identical prompts may yield different results. Do not grant broad filesystem access, credentials or automatic external side effects just to maximise autonomy.
-
-## Host documentation
-
-- [Agent Skills standard](https://agentskills.io/)
-- [Codex](https://learn.chatgpt.com/docs/build-skills)
-- [Claude Code](https://code.claude.com/docs/en/skills)
-- [Antigravity](https://antigravity.google/docs/skills/)
+Read the [vision and design decisions](PROJECT_VISION.md) and [open questions](ROADMAP.md). Edit the [shared protocol](shared/unscripted/SKILL.md) and keep the [Claude body](claude/unscripted/SKILL.md) identical. Keep research material outside both installable folders. [Package checks](EVALUATION.md#package-checks) run independently of creative experiments.
