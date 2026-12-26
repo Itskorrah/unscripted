@@ -1,20 +1,22 @@
 # What would change our minds?
 
-V1 is [frozen in Git](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1). V2 is a smaller protocol with [initial evidence](PILOT.md). The next decision is whether its creative guidance earns its place.
+V3 keeps the [V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) and [V2](https://github.com/Itskorrah/unscripted/tree/4520d8f451c227d26681d36cf2b8e942f45e21c9) baselines available. The [first V3 trials](V3_PILOT.md) show that the modes can deliver work and a model can pass a skill to a fresh session. The next step is to see which freedoms change what a model actually does.
 
-## Next experiments
+## First, confirm native behaviour
 
-| Question | Test | Decision |
+1. Test the installed commands in fresh Codex and Antigravity sessions on Mac and Windows. Check what loaded, especially where multiple versions share a name. Record App, CLI and standalone IDE separately. Verify Claude Code independently.
+2. Check mentions, unrelated work, a denied request, a redirection and a stop during execution. Inspect the workspace and preserve failures.
+3. Reproduce a local skill transfer with a different model. Give the second session only the inspected skill folder, a fresh input and the existing access limits. A genuinely portable skill should work without the author's conversation.
+
+## Then, change one thing at a time
+
+| Question | Experiment | What would change |
 |---|---|---|
-| Does V2 improve the work? | Repeat the [three-way comparison](EVALUATION.md) with independent reviewers who see only the work and essential instructions first. Hold model, host and budget fixed. | If a minimal prompt matches V2 on value and completion, try removing creative direction while retaining the boundaries. |
-| Does the early challenge help? | Compare V2 against the same text with just the paragraph beginning “What could make this” removed. Look for a specific change that survived into the result. | Drop it if it mainly creates extra commentary or makes the work converge. |
-| Is the host steering the medium? | Repeat one unchanged condition across hosts, then try a different model on one host. Track purpose, mechanism and medium separately. | Address setup effects in the run instructions. Avoid steering future work away from a medium because it appeared often. |
-| When does outside evidence help? | Compare offline and public-research runs in otherwise matching environments. Check whether a source changed a decision. | Retain discretion unless evidence supports a stronger rule. Never expose private context to obtain more varied results. |
+| Does asking for a finished deliverable narrow the search? | Repeat Open and Free with matching resources. Compare chosen objectives, actual outcomes, worthwhile stops and abandoned attempts. | Recommend Open for exploration if it uncovers worthwhile directions Free misses. Prefer Free when the finishing requirement improves useful outcomes without narrowing the ideas. |
+| Do the extra instructions help? | Compare Free, Balanced and Guided under the [same conditions](EVALUATION.md). Review the work blind before reading records. | Remove guidance that produces longer accounts without better decisions or results. Preserve exact baselines. |
+| Is the option to create skills itself a bias? | Compare one unchanged mode with a copy omitting only the optional skills paragraph. Count unsolicited creation, real reuse, time spent and effects on the work. | Keep the option if it helps. Move it out of the default context if it repeatedly diverts effort. |
+| Why do ideas recur? | Hold instructions fixed and change the model, then the host, then the availability of public research in separate comparisons. | Address setup effects before adding novelty rules or topic bans. |
 
-## Host checks still needed
+Keep the operator's evaluation outside the creative session. Preserve every attempt. New features should answer a demonstrated need.
 
-- Try an actual model turn in a clean Codex CLI installation, including local project discovery under normal trust settings.
-- Test the packaged commands in Claude Code and Antigravity. Check for unwanted activation during ordinary work and explicit mentions in questions.
-- Exercise a stop **during** work, an access denial and a mid-run redirection. Inspect the workspace afterwards.
-
-Keep the human review separate from the creative run. A critic, a benchmark service or a second pass would change the experiment. Introduce one only to answer a specific question, and retain the original first attempt. No licence has been selected.
+An isolated environment for unattended, internet-enabled work is a separate engineering project. V3 depends on the host for access controls and does not provision an environment or configure network access.

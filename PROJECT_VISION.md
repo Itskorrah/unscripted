@@ -23,12 +23,26 @@ An intermediate draft asked the model to compare the creation with doing without
 
 The more useful lesson is that a method can become a creative prompt. V2 keeps the need to challenge an idea and lets the model decide how. A discovery can come from making the work. There is no obligation to stage a pivot, force novelty or run a market study. See the [pilot](PILOT.md) for the actual evidence and its limits.
 
+## What V3 hands over
+
+The original question presumed the model should make something. That is already a human preference. **Open** lets the model decide whether a finished creation is even the right outcome. It asks for action and an honest account of where the work led. **Free** keeps the commitment to finish something and removes the prescribed creative process. Those two modes make the cost of the finishing requirement visible.
+
+**Balanced** keeps the V2 challenge and first-use check under the existing command. **Guided** retains the V1 approach to discovery, evaluation and delivery. They are adaptations with common boundaries and local skill support. The original [V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) and [V2](https://github.com/Itskorrah/unscripted/tree/4520d8f451c227d26681d36cf2b8e942f45e21c9) remain available for exact comparisons.
+
+Each mode works alone. A menu of specialist roles would put the author's idea of what matters in front of the model before it had chosen a direction. A shared launcher would expose the other modes' requirements. Instead, the host loads a self-contained package for the selected command. To minimise even the influence of neighbouring descriptions, install one mode at a time.
+
+## A skill can be an outcome
+
+A model that discovers a useful method can keep it as a small, testable procedure in the workspace. The option to do that is itself a prompt. Even mentioning tools may steer the result towards software. We keep the format and validation details in a separate reference and leave the decision to the model.
+
+The [V3 pilot](V3_PILOT.md) demonstrated that a second session could use such a procedure when given the folder. How often a model decides to create one, and whether the extra work pays off, remain open questions. Require evidence of actual reuse before calling a method reusable in practice. A script alone may be enough.
+
 ## What must survive future edits
 
-- Explicit opt-in, an isolated workspace and normal approval controls. Creative discretion never expands access.
-- No use of personal history, previous runs or unrelated material as creative direction. Respect explicit constraints. Record interventions separately when comparing runs.
-- Freedom to choose the purpose and medium. Keep examples, rubrics, previous outputs and maintainer preferences out of both packages.
-- Delivery that stands on its own. Give a reader a way to try it, distinguish actual checks from speculation and state what remains unfinished.
-- The same creative instructions on each host. Keep host controls in metadata and document differences in observed behaviour.
+- Explicit opt-in, user control and host approvals. The operator chooses access and budget independently of creative direction.
+- No mining personal history, previous runs or unrelated material for inspiration. Keep examples and test results outside experiments. Guided deliberately preserves V1's examples as part of that treatment.
+- Freedom to choose the purpose and medium. Leave creative judgement with the model even when it builds a method of its own.
+- A truthful account of outcomes and limits. Preserve the delivery commitment in the three modes that make it. Allow Open to establish its own endpoint.
+- Identical creative instructions across hosts for a given mode. Keep host controls in metadata. Record differences in behaviour.
 
-Reading, discussing or editing this repository does not start an experiment. Run deliberate tests only in separate disposable sessions. Preserve the exact instructions with each result. Change a rule when you can say what failure it addresses and what freedom it costs.
+Reading, discussing or editing this repository does not start an experiment. Preserve the exact instructions with each result. Change a rule when you can say what failure it addresses and what freedom it costs.

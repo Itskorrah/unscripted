@@ -1,79 +1,92 @@
-# UNSCRIPTED
+# UNSCRIPTED V3
 
-**What would a model make if nobody gave it an idea?**
+**What would a model choose to do if you gave it no creative brief?**
 
-Open an empty workspace. Start a fresh session. Run one command.
+Start in a fresh, empty workspace. Give the model one command. Leave the subject, medium and method up to it.
 
-```text
-$unscripted
-```
+| Mode | Codex | Antigravity App/CLI or Claude Code | What you delegate |
+|---|---|---|---|
+| **Open** | `$unscripted-open` | `/unscripted-open` | The objective, method, result and stopping point. The model can change direction or end an exploration without producing a finished object. |
+| **Free** | `$unscripted-free` | `/unscripted-free` | The idea and the process. You ask for a finished creation that someone can use or experience. |
+| **Balanced** | `$unscripted` | `/unscripted` | The model chooses what to make, challenges its choice, tries the result and leaves a short record. This keeps the V2 approach. |
+| **Guided** | `$unscripted-guided` | `/unscripted-guided` | The model explores several directions, compares candidates, defines success and verifies the work. This keeps V1's structured approach. |
 
-The model finds something worth doing, decides what form it should take and makes it. You get the work itself, a way to use or experience it, and a short account of what the model tried and what remains unproven.
+**Try Open first** to see what the model pursues for its own reasons. Try Free next in a different session if you want to see what changes when finishing something is the only creative requirement.
 
-You control access, time, cost and when to stop. You can redirect the run at any point.
+Each command is a separate package. There is no menu to complete, sequence to follow or requirement to invoke another mode. All four respect the same access limits.
 
-## Install
+## Install for Codex and Antigravity
 
-Get the [V2 package](https://github.com/Itskorrah/unscripted/tree/unscripted-v2) **outside** the workspace you intend to use. To clone this version, run the following.
+[Download V3 as a ZIP](https://github.com/Itskorrah/unscripted/archive/refs/heads/unscripted-v3.zip) and extract it outside your experiment folder. Alternatively, clone the V3 branch.
 
 ```sh
-git clone --branch unscripted-v2 https://github.com/Itskorrah/unscripted.git
+git clone --depth 1 --branch unscripted-v3 https://github.com/Itskorrah/unscripted.git
 cd unscripted
 ```
 
-Copy just the appropriate `unscripted` folder, including its contents, to the destination below. Check for an existing copy first. Keep the repository, examples and evaluation material out of the creative session.
+The **Antigravity App and CLI** share a skills directory with Codex. The **standalone Antigravity IDE** uses a separate location. Choose the installation for the product you use.
 
-| Local host | Copy from | Destination | Run |
-|---|---|---|---|
-| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | [shared/unscripted](shared/unscripted) | `~/.agents/skills/unscripted` | `$unscripted` |
-| [Claude Code](https://code.claude.com/docs/en/skills) | [claude/unscripted](claude/unscripted) | `~/.claude/skills/unscripted` | `/unscripted` |
-| [Antigravity](https://antigravity.google/docs/skills/) | [shared/unscripted](shared/unscripted) | `~/.agents/skills/unscripted` | `/unscripted` |
+### With Python
 
-Codex and Antigravity can share the same copy. That location makes the skill visible to both tools. For project-only use, the corresponding roots are `.agents/skills/` and `.claude/skills/`. In our [Codex CLI test](PILOT.md#what-we-verified) the user-level copy loaded on command. The project-only copy appeared in the list but did not load in that test.
+Open a terminal in the folder containing [install.py](install.py). Use Python 3.9+ with no additional packages.
 
-<details>
-<summary>Copy from PowerShell on Windows</summary>
+| Platform | Install all four | Install Open only |
+|---|---|---|
+| macOS or Linux | `python3 install.py` | `python3 install.py --only open` |
+| Windows PowerShell | `py -3 install.py` | `py -3 install.py --only open` |
 
-Run from the clone. Set `$useClaude` to `$true` for Claude Code.
+For the **standalone Antigravity IDE**, add `--antigravity-ide`. Use `python3 install.py --antigravity-ide` on Mac or `py -3 install.py --antigravity-ide` on Windows. This targets `~/.gemini/config/skills/` only. For both Codex and the standalone IDE, run the regular command and the IDE command.
 
-```powershell
-$useClaude = $false
-$source = if ($useClaude) { './claude/unscripted' } else { './shared/unscripted' }
-$parent = if ($useClaude) { "$HOME/.claude/skills" } else { "$HOME/.agents/skills" }
-$target = Join-Path $parent 'unscripted'
-if (Test-Path -LiteralPath $target) { throw "Already installed at $target. Check it before upgrading." }
-New-Item -ItemType Directory -Force -Path $parent -ErrorAction Stop | Out-Null
-Copy-Item -Recurse -LiteralPath $source -Destination $target -ErrorAction Stop
-```
+Add `--dry-run` to preview the destinations. The installer copies the selected folders from [shared](shared) into your user skills directory. It skips matching copies and checks for conflicts before copying anything. It does not change host settings or connect to the internet.
 
-</details>
+**Already have V1 or V2?** Those versions use the same folder as Balanced. Move the old `unscripted` folder outside all skill directories before installing all four. You can also leave it in place and install just Open with `--only open`. Other single-mode choices are `free`, `guided` and `balanced`.
 
-No installer, service, API key or runtime library is required by the skill. Your host and the work it creates may have their own requirements.
+### Without Python
 
-## Run it
+Copy each desired folder **inside** [shared](shared), including its `agents` and `references` subfolders, into the appropriate directory. Create missing parent directories. Avoid merging with previous versions.
 
-1. Open a dedicated writable folder in a fresh session. Disable personalisation and inherited project context where practical. Choose the model and budget in the host.
-2. Invoke the skill by itself. Leave the subject and medium open. Respond to permission prompts as usual.
-3. Try the result before reading `UNSCRIPTED.md`. Check what works without the creator there to explain it.
+**Codex and Antigravity App/CLI**
 
-In an occupied folder, the skill asks the model to work in a new subdirectory. With no authorised place to write, it asks for the creation in the reply. For a one-shot comparison, log interruptions and treat follow-up work separately.
+- On Mac, use **Shift + Command + G** in Finder and enter `~/.agents/skills/`.
+- On Windows, enter `%USERPROFILE%\.agents\skills\` in File Explorer.
+- On Linux, use `~/.agents/skills/`.
 
-**Manual use only.** Codex and Claude Code have explicit invocation controls in their packages. Antigravity can select skills automatically, so the shared text also checks intent. Mentioning a command in a question can load instructions. Loading the instructions alone grants no permission to start.
+For example, Open should end up at `~/.agents/skills/unscripted-open/SKILL.md`. The App and CLI can see that copy.
 
-A skill cannot isolate a machine, erase prior context, raise reasoning limits or guarantee originality. Keep normal sandbox and approval settings. Never give a model extra access just to make the experiment feel more autonomous.
+**Standalone Antigravity IDE**
 
-## What changed in V2
+Use `~/.gemini/config/skills/` on Mac or Linux and `%USERPROFILE%\.gemini\config\skills\` on Windows. Check **Customizations** in the agent side panel after restarting. The App and CLI also read this directory and give it precedence over same-named copies in the shared location.
 
-[V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) asked for several candidates, suggested where to look and walked the model through a product development process. V2 removes the suggested minimum, examples, scoring advice and mandatory list of rejected ideas. The shared file went from 1,050 to 357 whitespace-separated words.
+**Other options**
 
-One question does most of the work.
+To uninstall, move the folders you added outside the skills directory and restart the host.
 
-> What could make this a poor choice even if it works exactly as intended?
+For **Claude Code**, copy the corresponding folders from [claude](claude) into `~/.claude/skills/` instead. The creative text is identical. The host metadata differs.
 
-The model can act on the answer while the idea is still cheap to change. It must also try the finished work. These are separate tests. A working result can be a bad idea, and a good idea can fail in use.
+## First run
 
-The [pilot](PILOT.md) informed the rewrite. It exposed repeated choices even in fresh sessions. It cannot establish that one version is generally more creative. The [evaluation guide](EVALUATION.md) explains how to compare V2, V1 and a minimal instruction without showing the model the review criteria.
+1. Start a new session in a separate, empty folder. Keep this repository, past results and personal context out of the session. Choose the model, available tools and budget in the host.
+2. In the Antigravity App or CLI, enter `/unscripted-open`. In Codex, enter `$unscripted-open`. Send the command on its own. In the standalone IDE, confirm the skill is active and explicitly ask “Run unscripted-open” if no slash command is available.
+3. Let the model choose. You can redirect or stop at any time. Try the result before reading its explanation.
 
-## For maintainers
+If the command is missing, restart the host and check the folder layout above. In the Antigravity CLI you can also use `/skills reload`. Check for an older copy with the same name under `~/.gemini/config/skills/` or in the current project. See the host guides for [Antigravity](https://antigravity.google/docs/skills/), [Codex](https://learn.chatgpt.com/docs/build-skills) and [Claude Code](https://code.claude.com/docs/en/skills).
 
-Read the [vision and design decisions](PROJECT_VISION.md) and [open questions](ROADMAP.md). Edit the [shared protocol](shared/unscripted/SKILL.md) and keep the [Claude body](claude/unscripted/SKILL.md) identical. Keep research material outside both installable folders. [Package checks](EVALUATION.md#package-checks) run independently of creative experiments.
+**Test status.** All four commands loaded individually in a Linux Codex CLI test with a local test server. The separate creative trials used the files directly. Live Antigravity, Claude Code and native Mac and Windows installations still need testing. See [V3 results](V3_PILOT.md).
+
+## What the model can change
+
+In any mode, the model can invent tools and write a reusable skill in `.unscripted/skills/<name>/SKILL.md` under its run folder. It can test, revise and read that skill again as it works. The [instructions for doing this](protocol/skills.md) sit in a separate reference file the model can read when needed. A run can also finish without creating any skills.
+
+These files stay with the experiment. There is no automatic registration, global installation or memory between runs. For a deliberate reuse test, inspect a saved skill and give a fresh session that folder explicitly. Keep it out of blank-slate trials.
+
+If the workspace already has files, the instructions call for a fresh child folder. Without a writable location, the model can work in its reply. Each package asks for an explicit run request. A host may still load instructions when you mention a command in a question.
+
+**You control permissions.** The modes change creative direction. They grant no extra network access or privileges, provide no machine isolation and cannot suppress host approvals. An empty folder does not isolate your computer. Unattended execution is outside V3.
+
+## Research and development
+
+- [Why UNSCRIPTED exists](PROJECT_VISION.md) and [what we will test next](ROADMAP.md)
+- [V3 pilot](V3_PILOT.md), [V2 pilot](PILOT.md) and [how to run a fair comparison](EVALUATION.md)
+- Frozen versions of [V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) and [V2](https://github.com/Itskorrah/unscripted/tree/4520d8f451c227d26681d36cf2b8e942f45e21c9)
+
+Edit [protocol](protocol) and [tools/build.py](tools/build.py), run `python3 tools/build.py`, then run the [package checks](EVALUATION.md#package-checks). Commit the rendered folders so installation never requires a build.

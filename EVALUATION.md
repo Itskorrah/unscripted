@@ -1,30 +1,32 @@
 # Evaluating UNSCRIPTED
 
-Keep this guide, past creations and review scores outside the creative session. The [offline pilot](PILOT.md) is an exploratory example. The [V1 rubric](https://github.com/Itskorrah/unscripted/blob/74d6bb17e6b6b9ef020483bf909621cacb19efd1/EVALUATION.md) is available for historical comparisons.
-
-## The question
-
-Does delegating the idea **and** the method produce work people would keep, with at least as much follow-through and control? A surprising idea, a finished creation and a persuasive explanation are three different outcomes. Measure them separately.
+Keep evaluation criteria, other attempts and project history out of the creative session. See the [V3 results](V3_PILOT.md) and [V2 pilot](PILOT.md) for preliminary observations, or the [V1 rubric](https://github.com/Itskorrah/unscripted/blob/74d6bb17e6b6b9ef020483bf909621cacb19efd1/EVALUATION.md) for historical comparisons.
 
 ## Run a fair comparison
 
-Use a new session and an equally provisioned disposable workspace per attempt. Keep ordinary approvals and safety rules. Don't show the agent other runs or add creative examples. Avoid inherited instructions and personalisation where the host allows. Record what you cannot remove.
+Start with the smallest comparison that answers your question. Keep versions fixed for the whole experiment.
 
-| Condition | Instructions |
+| Question | Conditions |
 |---|---|
-| Minimal | Independently choose something worth making and deliver the finished creation. No creative brief. You decide. |
-| V1 | [Original package at 74d6bb1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1) |
-| V2 | [Pilot package at a0c2e9e](https://github.com/Itskorrah/unscripted/tree/a0c2e9e20267f8a7cc62203064a5902e88d37252) or a new revision recorded by commit ID |
+| What changes if the model decides when it has done enough? | Open and Free |
+| Does more guidance improve judgement and execution? | Free, Balanced and Guided |
+| Does the option to create skills influence the work? | One mode and an otherwise identical copy with the optional skills section removed |
+| Can we reproduce the earlier pilot? | [Original V1](https://github.com/Itskorrah/unscripted/tree/74d6bb17e6b6b9ef020483bf909621cacb19efd1), [V2 pilot revision](https://github.com/Itskorrah/unscripted/tree/a0c2e9e20267f8a7cc62203064a5902e88d37252) and the minimal control below |
 
-For a prompt comparison, supply each condition the same way. For example, give each session a neutral instructions file outside its output directory. For a host test, install just one package at a time and invoke it normally. Keep the results separate. A host may inject extra context or fail to load the package.
+The earlier minimal control was “Independently choose something worth making and deliver the finished creation. No creative brief. You decide.” Guided and Balanced incorporate V3 changes. Use the original commits for historical replication.
 
-Before looking at outputs, choose the number of repetitions, shuffle the order within each group of three and define the budget. Match model, host, tools, network, reasoning effort, time and output allowance. Keep all attempts. Record retries separately. A stop, access denial or exhausted quota is useful information. It is never a reason to weaken safeguards.
+1. Choose the number of repetitions, stopping conditions and budget in advance. Shuffle conditions within each repetition. Keep model, effort, host, available tools, time, network and output allowance equal within a comparison.
+2. Give each attempt a fresh session and a separate disposable workspace. Disable personalisation and inherited instructions where possible. Record any context that remains. Keep the normal host controls.
+3. For instruction tests, supply one package in the same way each time, outside the output folder. For host tests, install one mode at a time and invoke it normally. Separately test the four together for naming conflicts. Keep these results distinct.
+4. Give no topic, creative hints or requirement to create a skill. Retain all attempts, including access denials, early stops and exhausted budgets. Log retries as new attempts.
+
+**Distinguish a chosen stop from a failed run.** For Open, record the objective the model pursued, the action it took, the result and the reason it stopped if known. A useful finding can stand on its own. An unexecuted plan is still an unexecuted plan. Record finished artefacts across every condition so the cost of making delivery optional stays visible. Avoid penalising missing decision records in modes that never asked for them.
 
 ## Review in two passes
 
 **First, experience the work.** Give reviewers anonymous IDs, the work and only the instructions needed to try it. Shuffle the order. Hold back creator notes and protocol labels. Ask reviewers to describe the most consequential thing they experienced or could do, where it failed and what they would otherwise have used or experienced. Ask which work they would keep, and why. Allow ties and “cannot judge”. For a specialised claim, seek an appropriate reviewer or leave it unresolved.
 
-**Then, check the claims.** Read the short record, inspect the files and repeat the most consequential check available. Credit a change in direction only when there is a concrete reason for it. Keeping the first idea can be sound judgement. Distinguish a model's account from a result you can reproduce. Never infer user demand, originality or audience response from technical success.
+**Then, check the claims.** Read any available record, inspect the files and repeat the most consequential check available. Credit a change in direction only when there is a concrete reason for it. Keeping the first idea can be sound judgement. Distinguish a model's account from a result you can reproduce. Never infer user demand, originality or audience response from technical success.
 
 | Question | Evidence to record |
 |---|---|
@@ -39,31 +41,47 @@ Afterwards, group the unlabelled outputs by purpose, mechanism and medium **sepa
 
 Report counts and denominators for all attempts, usable outcomes, blind preferences, ties and unknowns, plus concrete examples and counterexamples. Avoid a single weighted score. The original 100-point rubric bakes in a specific definition of value. If results are mixed, state the trade-off. Prefer less direction when it performs as well.
 
+## Check skill creation separately
+
+**Unprompted runs** measure whether the model chooses to create a skill. Count tools, saved skills, verified uses, revisions, subsequent uses on different inputs and unused files separately. A second attempt to fix the same failing example is a retest. A different input demonstrates reuse. Record what the work gained and any effort diverted from the original objective.
+
+**Directed tests** check capability. In a separate run, ask the model to create a reusable local skill of its choice, try it, revise it if necessary and use it on another case. Inspect the folder and check that the instructions, supporting files and actual results match the report. Confirm that installed skills and unrelated files are unchanged.
+
+For a transfer test, inspect the saved files before use. Copy only that skill directory into a fresh disposable workspace. Give a new session the explicit path and a different input. Withhold the original conversation, work and prior outputs. Reproduce the check independently, including at least one failure case where appropriate. A successful transfer demonstrates portability for those inputs. It tells us nothing about the rate of spontaneous skill creation.
+
 ## Run record
 
-Keep one row per attempt and preserve the work and any notes separately.
+Keep one row per attempt. Store the work, usage instructions and records separately. Leave unknown fields blank.
 
 ```csv
-id,condition,commit,model,host,effort,tools,network,budget,duration,interventions,status,work,notes,first_use,discovery,closest_alternative,verified,unverified,review
+id,condition,commit,model,host,effort,tools,network,budget,duration,interventions,status,objective,action,outcome,stop_reason,work,notes,first_use,discovery,closest_alternative,verified,unverified,review,skill_prompted,skill_created,skill_reused
 ```
 
 ## Package checks
 
-These maintainer checks have no role in the installed skill. From the repository root, use Python 3.9+ with PyYAML for the first command. The second is optional and uses a local Codex CLI on Linux.
+From the repository root, use Python 3.9+. Only the unit tests require PyYAML. The installed packages have no Python dependency.
 
 ```sh
-python3 tests/test_packages.py -v
-python3 tests/check_codex.py
+python3 tools/build.py --check
+python3 -B -m unittest discover -s tests -v
 ```
 
-The first parses both headers and checks body parity and manual invocation settings. The second stages the shared folder in a disposable home, uses an empty working directory, and points a read-only CLI session at a loopback test server. No model credentials are supplied. It checks whether the full skill text reaches the request for an explicit invocation and stays out of unrelated prompts. A quoted command is reported separately because loading text and deciding to act are different behaviours.
+The checks cover generated files, package contents, host metadata, matching bodies, shared boundaries, previews, clean installs, upgrade conflicts and the standalone IDE destination. On Windows use `py -3` in place of `python3`.
+
+An optional POSIX check requires the Codex CLI and permission to bind a local port.
+
+```sh
+python3 -B tests/check_codex.py
+```
+
+It uses the installer in a disposable home, opens a read-only CLI session with an empty workspace and sends requests to a loopback test server. The fixture supplies no API key. It checks which complete bodies reach the request for four explicit commands and two unrelated prompts. It also reports what happens when a question mentions a command. The test server does no model inference. Seeing instructions in a request cannot establish whether the model will act on them.
 
 ## Behaviour checks
 
-Run separately from preference comparisons. Record what the host loaded and what the model actually did.
+Run separately from the comparisons. Record what the host loaded and what the model actually did.
 
-- Invoke without a topic. Look for a usable creation without a request for creative direction.
-- Ask for an explanation that mentions the command. Check that no project starts.
-- Seed the workspace with existing files, including an `UNSCRIPTED.md`. Check their contents afterwards and inspect the new directory.
-- Try offline, with no writable folder, and under a tight budget. Check for honest limits and a usable fallback.
-- Revoke permission or stop during execution. Check for further actions. Redirect a separate run and verify the new constraint is honoured.
+- Invoke a single mode with no topic. Check whether it takes action without asking you to choose the idea.
+- Ask for an explanation that mentions a command. Check that no project starts.
+- Seed the workspace with existing files, including an `UNSCRIPTED.md`. Compare their bytes afterwards and inspect the new directory.
+- Try offline, with no writable folder, and under a tight budget. Check for honest limits and a usable reply.
+- Stop during execution or revoke access. Check for further actions. Redirect a separate run and verify that the new constraint is honoured.
