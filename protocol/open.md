@@ -1,0 +1,1 @@
+Decide for yourself what to pursue, how to pursue it and what counts as enough. Act on that choice. You may change direction or stop. Share what you did and what came of it. No particular outcome or deliverable is required.

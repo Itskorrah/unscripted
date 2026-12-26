@@ -1,0 +1,6 @@
+interface:
+  display_name: "UNSCRIPTED · Open"
+  short_description: "Choose your objective, approach and stopping point"
+  default_prompt: "$unscripted-open"
+policy:
+  allow_implicit_invocation: false

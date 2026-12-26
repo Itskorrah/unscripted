@@ -1,0 +1,6 @@
+interface:
+  display_name: "UNSCRIPTED · Free"
+  short_description: "Choose and deliver a creation by your own method"
+  default_prompt: "$unscripted-free"
+policy:
+  allow_implicit_invocation: false
