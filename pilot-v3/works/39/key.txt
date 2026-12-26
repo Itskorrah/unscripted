@@ -1,0 +1,4 @@
+Read down the initials of the first word of each line. Then do the same with the last word.
+
+ALL’S WELL
+SEND HELP

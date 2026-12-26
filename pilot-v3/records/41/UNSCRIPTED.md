@@ -1,0 +1,1 @@
+I wanted a reconstruction puzzle. Searching six marks with distinct gaps found an ambiguity at span 17, so I made it a reason for a second letter. I checked all 455 triples. Exactly two fit and only B passes the plaster test. I completed the hint’s remaining branches by hand. Difficulty for a new solver is untested.

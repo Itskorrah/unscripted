@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two keys • A blackout poem</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#233b39;color:#202823;font:clamp(1.15rem,3vw,1.55rem)/1.65 Georgia,serif;display:grid;place-items:center;min-height:100vh;padding:4vw}
+main{max-width:28em;width:100%;background:#faf2dc;padding:clamp(1.3rem,6vw,4rem);box-shadow:0 .6em 2em #102422}
+header,footer,label{font:700 .78rem/1.5 monospace;letter-spacing:.08em;text-transform:uppercase}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:1em;flex-wrap:wrap}
+header{border-bottom:1px solid;padding-bottom:1em}
+footer{border-top:1px solid;padding-top:1em}
+label{cursor:pointer;padding:.8em 1em;border:1px solid;color:#90331f}
+label:hover,input:focus-visible~footer label{outline:2px solid;outline-offset:3px}
+input{position:absolute;clip-path:inset(50%)}
+b{font-weight:400}
+input:checked~article{color:transparent}
+input:checked~article span{background:#202823;box-shadow:0 0 0 .04em #202823;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+input:checked~article b{color:#90331f}
+input:checked~footer label{background:#90331f;color:#fff}
+input:checked~footer em,input:not(:checked)~footer strong{display:none}
+em{font-style:normal}
+</style>
+<main>
+<header>For the estate agent <time>28 June</time></header>
+<input id="ink" type="checkbox" aria-label="Reveal hidden poem" aria-describedby="verse">
+<article>
+<p><b>I</b><span>’ve left two keys in the meter box. The water is </span><b>still</b><span> on.</span></p>
+<p><span>Do you </span><b>know</b><span> if the photographer got a shot of the hall? I can’t remember </span><b>which stair</b><span> we had fixed.</span></p>
+<p><span>When you see the buyers, </span><b>will</b><span> you </span><b>tell</b><span> them to put the power </span><b>on</b><span> in their own names? Send the final bill to </span><b>me.</b></p>
+<p><b>Even now</b><span>, after two coats, </span><b>I</b><span> can see the mark on the bottom </span><b>step</b><span>. Could you paint </span><b>over it</b><span> once more?</span></p>
+</article>
+<footer>Two keys <label for="ink"><em>Reveal poem</em><strong>Restore note</strong></label></footer>
+<div id="verse" hidden>I still know which stair will tell on me. Even now I step over it</div>
+</main>
+</html>
