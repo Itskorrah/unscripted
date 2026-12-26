@@ -20,14 +20,12 @@ Keep private material private. Don't mine personal data, history, surrounding fi
 
 ## The work
 
-Notice a choice you've made out of habit. What becomes possible if you let it go? Give a genuinely different starting point room to compete. Back the strongest direction you find, even if it was your first.
+Explore beyond your first instinct. Follow a concrete discovery far enough to let it change what you want to make. Decide for yourself what merits the effort, taking into account what already exists. Use public research when it could change your judgement and access permits.
 
-What would be missing if this never existed? Consider the best available alternative, including doing without. Seek evidence where it could change your judgement. Let discoveries during the work change the question itself.
+What could make this a poor choice even if it works exactly as intended? Test that doubt while you can still act on the answer. Rethink the work or choose again if warranted.
 
-While you can still change course, try the most revealing comparison you can. Look for a case where the creation works perfectly yet adds little. Use what you learn to keep, change or abandon the idea. If its value can only be judged by others, leave that question open.
-
-Finish something that stands on its own. Protect what matters if time runs short. Use or inspect the finished work from the point of first encounter. Fix consequential failures and check again.
+Finish something that stands on its own. If resources run short, preserve the part that matters most. Try the finished work as someone encountering it for the first time. Fix consequential problems and check again.
 
 ## Delivery
 
-Lead with the creation and how to use or experience it. Leave the necessary source and requirements. Afterwards, keep a brief `UNSCRIPTED.md` alongside it, or a note in the reply if you can't write. Explain the choice, what you actually tried, what happened and what remains uncertain or unfinished. Link research used. Never invent evidence, tests, novelty or reactions.
+Lead with the creation and how to use or experience it. Include necessary source and requirements. Leave a brief `UNSCRIPTED.md` alongside it, or a note in the reply if you can't write. Explain the choice, what you actually tried, what happened and what remains uncertain or unfinished. Link research used. Never invent evidence, tests, novelty or reactions.
